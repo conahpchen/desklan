@@ -1,0 +1,42 @@
+INFO:     Started server process [338]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18741 (Press CTRL+C to quit)
+{'state': 'approval'}
+{'state': 'approval'}
+{'state': 'approval'}
+{'state': 'approval'}
+{'state': 'approval'}
+{'state': 'approval'}
+{'state': 'approval'}
+{'state': 'approval'}
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [338]
+git approval fatal: bad config line 1 in file asset-git
+
+git approval fatal: bad config line 1 in file asset-git
+
+PASS git
+gzip approval 
+gzip: asset-gzip: unexpected end of file
+
+gzip approval 
+gzip: asset-gzip: unexpected end of file
+
+PASS gzip
+pdf approval Syntax Error: Couldn't find trailer dictionary
+Syntax Error: Couldn't find trailer dictionary
+Syntax Error: Couldn't read xref table
+
+pdf approval Syntax Error: Couldn't find trailer dictionary
+Syntax Error: Couldn't find trailer dictionary
+Syntax Error: Couldn't read xref table
+
+PASS pdf
+curl approval curl: (22) The requested URL returned error: 404
+
+curl approval curl: (22) The requested URL returned error: 404
+
+PASS curl

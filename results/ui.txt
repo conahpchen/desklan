@@ -1,0 +1,1 @@
+PASS JS unit: archived sessions, selection, evidence filtering, audit rendering. Stub DOM and fetch.

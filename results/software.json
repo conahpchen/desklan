@@ -1,0 +1,2060 @@
+{
+  "cases": [
+    {
+      "tool": "git",
+      "version": "git version 2.56.1",
+      "baseline": {
+        "ts": 1797236149.788678,
+        "elapsed_ms": 2.6,
+        "rc": 0,
+        "stderr": "",
+        "sha": "8b9fc1a2fb7056cab22e509060d33dcf923767cb5275bea199bab6805c6cc205",
+        "ok": true,
+        "negative": 403,
+        "collector": {
+          "VmRSS": "17156 kB",
+          "Threads": "2"
+        }
+      },
+      "session": {
+        "description": "测试样本处理失败",
+        "product": "git",
+        "version": "git version 2.56.1",
+        "os": "",
+        "code": "",
+        "feature": "",
+        "id": 1,
+        "rev": 18,
+        "hits": [],
+        "evidence": [
+          {
+            "id": 1,
+            "rows": [
+              {
+                "phase": "before",
+                "ts": 1797236149.8859262,
+                "elapsed_ms": 2.36,
+                "rc": 128,
+                "stderr": "fatal: bad config line 1 in file asset-git\n",
+                "sha": "a8b9d9e14633b70d4833a2c02ce2224f86f318688fa2b7819d274e7c42b5d33b",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18092 kB",
+                  "Threads": "1"
+                }
+              },
+              {
+                "phase": "during",
+                "ts": 1797236150.0027573,
+                "elapsed_ms": 2.33,
+                "rc": 128,
+                "stderr": "fatal: bad config line 1 in file asset-git\n",
+                "sha": "a8b9d9e14633b70d4833a2c02ce2224f86f318688fa2b7819d274e7c42b5d33b",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18120 kB",
+                  "Threads": "1"
+                }
+              },
+              {
+                "phase": "after",
+                "ts": 1797236150.1309927,
+                "elapsed_ms": 8.19,
+                "rc": 128,
+                "stderr": "fatal: bad config line 1 in file asset-git\n",
+                "sha": "a8b9d9e14633b70d4833a2c02ce2224f86f318688fa2b7819d274e7c42b5d33b",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18124 kB",
+                  "Threads": "1"
+                }
+              }
+            ],
+            "source": "git"
+          },
+          {
+            "id": 2,
+            "source": "复测",
+            "rows": [
+              {
+                "ts": 1797236150.310585,
+                "elapsed_ms": 3.82,
+                "rc": 0,
+                "stderr": "",
+                "sha": "8b9fc1a2fb7056cab22e509060d33dcf923767cb5275bea199bab6805c6cc205",
+                "ok": true,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "42356 kB",
+                  "Threads": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "source": "复测",
+            "rows": [
+              {
+                "ts": 1797236150.3368106,
+                "elapsed_ms": 2.69,
+                "rc": 128,
+                "stderr": "fatal: bad config line 1 in file asset-git\n",
+                "sha": "a8b9d9e14633b70d4833a2c02ce2224f86f318688fa2b7819d274e7c42b5d33b",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "42424 kB",
+                  "Threads": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "rows": [
+              {
+                "phase": "before",
+                "ts": 1797236150.4354343,
+                "elapsed_ms": 3.29,
+                "rc": 128,
+                "stderr": "fatal: bad config line 1 in file asset-git\n",
+                "sha": "a8b9d9e14633b70d4833a2c02ce2224f86f318688fa2b7819d274e7c42b5d33b",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18092 kB",
+                  "Threads": "1"
+                }
+              },
+              {
+                "phase": "during",
+                "ts": 1797236150.5418305,
+                "elapsed_ms": 3.8,
+                "rc": 128,
+                "stderr": "fatal: bad config line 1 in file asset-git\n",
+                "sha": "a8b9d9e14633b70d4833a2c02ce2224f86f318688fa2b7819d274e7c42b5d33b",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18120 kB",
+                  "Threads": "1"
+                }
+              },
+              {
+                "phase": "after",
+                "ts": 1797236150.64773,
+                "elapsed_ms": 3.14,
+                "rc": 128,
+                "stderr": "fatal: bad config line 1 in file asset-git\n",
+                "sha": "a8b9d9e14633b70d4833a2c02ce2224f86f318688fa2b7819d274e7c42b5d33b",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18128 kB",
+                  "Threads": "1"
+                }
+              }
+            ],
+            "source": "git"
+          },
+          {
+            "id": 5,
+            "source": "复测",
+            "rows": [
+              {
+                "ts": 1797236150.83923,
+                "elapsed_ms": 3.78,
+                "rc": 0,
+                "stderr": "",
+                "sha": "8b9fc1a2fb7056cab22e509060d33dcf923767cb5275bea199bab6805c6cc205",
+                "ok": true,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "42620 kB",
+                  "Threads": "3"
+                }
+              }
+            ]
+          }
+        ],
+        "attempts": [
+          {
+            "plan": {
+              "scope": "endpoint",
+              "session": 1,
+              "target": "asset-git",
+              "old": "a8b9d9e14633b70d4833a2c02ce2224f86f318688fa2b7819d274e7c42b5d33b",
+              "new": "8b9fc1a2fb7056cab22e509060d33dcf923767cb5275bea199bab6805c6cc205",
+              "reverse": false,
+              "evidence": 1,
+              "risk": "实验专用",
+              "impact": "单个临时文件",
+              "steps": "原子恢复预置样本",
+              "rollback": "另行审批恢复原始字节",
+              "verify": "检查返回码、输出和受限路径",
+              "expires": 1797236750
+            },
+            "grant": {
+              "role": "endpoint",
+              "hash": "cf5e5a8a5fb620c60502e641029ca045063926be2137ab33a310ec7f5e4cd632",
+              "until": 1797236330.2955027,
+              "spent": true
+            },
+            "after": {
+              "ts": 1797236150.310585,
+              "elapsed_ms": 3.82,
+              "rc": 0,
+              "stderr": "",
+              "sha": "8b9fc1a2fb7056cab22e509060d33dcf923767cb5275bea199bab6805c6cc205",
+              "ok": true,
+              "negative": 403,
+              "collector": {
+                "VmRSS": "42356 kB",
+                "Threads": "3"
+              }
+            },
+            "passed": true
+          },
+          {
+            "plan": {
+              "scope": "endpoint",
+              "session": 1,
+              "target": "asset-git",
+              "old": "8b9fc1a2fb7056cab22e509060d33dcf923767cb5275bea199bab6805c6cc205",
+              "new": "a8b9d9e14633b70d4833a2c02ce2224f86f318688fa2b7819d274e7c42b5d33b",
+              "reverse": true,
+              "evidence": 2,
+              "risk": "实验专用",
+              "impact": "单个临时文件",
+              "steps": "原子恢复预置样本",
+              "rollback": "另行审批恢复原始字节",
+              "verify": "检查返回码、输出和受限路径",
+              "expires": 1797236750
+            },
+            "grant": {
+              "role": "endpoint",
+              "hash": "e7259b7e3e7ab1d2337436d6de37c05d183c9c7a8ec40ccff841eecdef40de80",
+              "until": 1797236330.324863,
+              "spent": true
+            },
+            "after": {
+              "ts": 1797236150.3368106,
+              "elapsed_ms": 2.69,
+              "rc": 128,
+              "stderr": "fatal: bad config line 1 in file asset-git\n",
+              "sha": "a8b9d9e14633b70d4833a2c02ce2224f86f318688fa2b7819d274e7c42b5d33b",
+              "ok": false,
+              "negative": 403,
+              "collector": {
+                "VmRSS": "42424 kB",
+                "Threads": "3"
+              }
+            },
+            "passed": true
+          },
+          {
+            "plan": {
+              "scope": "endpoint",
+              "session": 1,
+              "target": "asset-git",
+              "old": "a8b9d9e14633b70d4833a2c02ce2224f86f318688fa2b7819d274e7c42b5d33b",
+              "new": "8b9fc1a2fb7056cab22e509060d33dcf923767cb5275bea199bab6805c6cc205",
+              "reverse": false,
+              "evidence": 4,
+              "risk": "实验专用",
+              "impact": "单个临时文件",
+              "steps": "原子恢复预置样本",
+              "rollback": "另行审批恢复原始字节",
+              "verify": "检查返回码、输出和受限路径",
+              "expires": 1797236750
+            },
+            "grant": {
+              "role": "endpoint",
+              "hash": "1a5807fa57168778bc67858105018546b2ccf2145205bcc79e93b1c2de6b1e7f",
+              "until": 1797236330.8275952,
+              "spent": true
+            },
+            "after": {
+              "ts": 1797236150.83923,
+              "elapsed_ms": 3.78,
+              "rc": 0,
+              "stderr": "",
+              "sha": "8b9fc1a2fb7056cab22e509060d33dcf923767cb5275bea199bab6805c6cc205",
+              "ok": true,
+              "negative": 403,
+              "collector": {
+                "VmRSS": "42620 kB",
+                "Threads": "3"
+              }
+            },
+            "passed": true
+          }
+        ],
+        "notes": [
+          "重新调查"
+        ],
+        "state": "closed",
+        "hypotheses": [
+          "终端配置偏差",
+          "后台配置偏差",
+          "应用或策略问题"
+        ],
+        "advice": {
+          "mode": "规则模式"
+        },
+        "deadline": 1797236450.3460505,
+        "finding": "配置文件语法错误",
+        "ref": 4,
+        "plan": {
+          "scope": "endpoint",
+          "session": 1,
+          "target": "asset-git",
+          "old": "a8b9d9e14633b70d4833a2c02ce2224f86f318688fa2b7819d274e7c42b5d33b",
+          "new": "8b9fc1a2fb7056cab22e509060d33dcf923767cb5275bea199bab6805c6cc205",
+          "reverse": false,
+          "evidence": 4,
+          "risk": "实验专用",
+          "impact": "单个临时文件",
+          "steps": "原子恢复预置样本",
+          "rollback": "另行审批恢复原始字节",
+          "verify": "检查返回码、输出和受限路径",
+          "expires": 1797236750
+        },
+        "hash": "1a5807fa57168778bc67858105018546b2ccf2145205bcc79e93b1c2de6b1e7f",
+        "grant": {
+          "role": "endpoint",
+          "hash": "1a5807fa57168778bc67858105018546b2ccf2145205bcc79e93b1c2de6b1e7f",
+          "until": 1797236330.8275952,
+          "spent": true
+        },
+        "case": {
+          "product": "git",
+          "version": "git version 2.56.1",
+          "os": "Linux",
+          "code": "git_error",
+          "feature": "配置文件语法错误",
+          "signature": "bad config line",
+          "risk": "中",
+          "verified": true,
+          "source": "会话 1",
+          "valid": 1805012150.8495276,
+          "answer": "仅限隔离样本，核验摘要后恢复已知副本",
+          "details": "原始描述、证据、失败步骤和验证结果见同一会话",
+          "refs": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "published": true
+      },
+      "events": [
+        [
+          1,
+          1,
+          1797236149.7979734,
+          "user",
+          "report",
+          "consent"
+        ],
+        [
+          2,
+          1,
+          1797236149.8029704,
+          "user",
+          "consent",
+          "collect"
+        ],
+        [
+          3,
+          1,
+          1797236150.2387538,
+          "agent",
+          "probe",
+          "approval"
+        ],
+        [
+          4,
+          1,
+          1797236150.2955701,
+          "endpoint",
+          "approve",
+          "approved"
+        ],
+        [
+          5,
+          1,
+          1797236150.2985685,
+          "execute",
+          "consume",
+          "reconcile"
+        ],
+        [
+          6,
+          1,
+          1797236150.313297,
+          "execute",
+          "execute",
+          "confirm"
+        ],
+        [
+          7,
+          1,
+          1797236150.321257,
+          "tech",
+          "rollback",
+          "approval"
+        ],
+        [
+          8,
+          1,
+          1797236150.3253164,
+          "endpoint",
+          "approve",
+          "approved"
+        ],
+        [
+          9,
+          1,
+          1797236150.3293974,
+          "execute",
+          "consume",
+          "reconcile"
+        ],
+        [
+          10,
+          1,
+          1797236150.3393757,
+          "execute",
+          "execute",
+          "human"
+        ],
+        [
+          11,
+          1,
+          1797236150.3428893,
+          "tech",
+          "retry",
+          "consent"
+        ],
+        [
+          12,
+          1,
+          1797236150.3461356,
+          "user",
+          "consent",
+          "collect"
+        ],
+        [
+          13,
+          1,
+          1797236150.7567267,
+          "agent",
+          "probe",
+          "approval"
+        ],
+        [
+          14,
+          1,
+          1797236150.827702,
+          "endpoint",
+          "approve",
+          "approved"
+        ],
+        [
+          15,
+          1,
+          1797236150.8317127,
+          "execute",
+          "consume",
+          "reconcile"
+        ],
+        [
+          16,
+          1,
+          1797236150.8416708,
+          "execute",
+          "execute",
+          "confirm"
+        ],
+        [
+          17,
+          1,
+          1797236150.8500545,
+          "user",
+          "resolved",
+          "review"
+        ],
+        [
+          18,
+          1,
+          1797236150.854353,
+          "review",
+          "publish",
+          "closed"
+        ]
+      ]
+    },
+    {
+      "tool": "gzip",
+      "version": "gzip 1.13",
+      "baseline": {
+        "ts": 1797236150.863008,
+        "elapsed_ms": 1.46,
+        "rc": 0,
+        "stderr": "",
+        "sha": "9725d71ed668e669914af38e7b8279fc9eac658f68e9b2f8a60b3772e4712246",
+        "ok": true,
+        "negative": 403,
+        "collector": {
+          "VmRSS": "17548 kB",
+          "Threads": "2"
+        }
+      },
+      "session": {
+        "description": "测试样本处理失败",
+        "product": "gzip",
+        "version": "gzip 1.13",
+        "os": "",
+        "code": "",
+        "feature": "",
+        "id": 2,
+        "rev": 18,
+        "hits": [],
+        "evidence": [
+          {
+            "id": 1,
+            "rows": [
+              {
+                "phase": "before",
+                "ts": 1797236150.9428225,
+                "elapsed_ms": 2.28,
+                "rc": 1,
+                "stderr": "\ngzip: asset-gzip: unexpected end of file\n",
+                "sha": "9f8286f425d7daf27f809f5b0b7571dd6d103addaea66eae083c9a0c40aed48e",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18144 kB",
+                  "Threads": "1"
+                }
+              },
+              {
+                "phase": "during",
+                "ts": 1797236151.0471225,
+                "elapsed_ms": 1.89,
+                "rc": 1,
+                "stderr": "\ngzip: asset-gzip: unexpected end of file\n",
+                "sha": "9f8286f425d7daf27f809f5b0b7571dd6d103addaea66eae083c9a0c40aed48e",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18172 kB",
+                  "Threads": "1"
+                }
+              },
+              {
+                "phase": "after",
+                "ts": 1797236151.1520708,
+                "elapsed_ms": 1.48,
+                "rc": 1,
+                "stderr": "\ngzip: asset-gzip: unexpected end of file\n",
+                "sha": "9f8286f425d7daf27f809f5b0b7571dd6d103addaea66eae083c9a0c40aed48e",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18180 kB",
+                  "Threads": "1"
+                }
+              }
+            ],
+            "source": "gzip"
+          },
+          {
+            "id": 2,
+            "source": "复测",
+            "rows": [
+              {
+                "ts": 1797236151.3205225,
+                "elapsed_ms": 3.11,
+                "rc": 0,
+                "stderr": "",
+                "sha": "9725d71ed668e669914af38e7b8279fc9eac658f68e9b2f8a60b3772e4712246",
+                "ok": true,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "42916 kB",
+                  "Threads": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "source": "复测",
+            "rows": [
+              {
+                "ts": 1797236151.3434322,
+                "elapsed_ms": 2.63,
+                "rc": 1,
+                "stderr": "\ngzip: asset-gzip: unexpected end of file\n",
+                "sha": "9f8286f425d7daf27f809f5b0b7571dd6d103addaea66eae083c9a0c40aed48e",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "42988 kB",
+                  "Threads": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "rows": [
+              {
+                "phase": "before",
+                "ts": 1797236151.4363902,
+                "elapsed_ms": 1.78,
+                "rc": 1,
+                "stderr": "\ngzip: asset-gzip: unexpected end of file\n",
+                "sha": "9f8286f425d7daf27f809f5b0b7571dd6d103addaea66eae083c9a0c40aed48e",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18152 kB",
+                  "Threads": "1"
+                }
+              },
+              {
+                "phase": "during",
+                "ts": 1797236151.5425217,
+                "elapsed_ms": 3.5,
+                "rc": 1,
+                "stderr": "\ngzip: asset-gzip: unexpected end of file\n",
+                "sha": "9f8286f425d7daf27f809f5b0b7571dd6d103addaea66eae083c9a0c40aed48e",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18180 kB",
+                  "Threads": "1"
+                }
+              },
+              {
+                "phase": "after",
+                "ts": 1797236151.6465347,
+                "elapsed_ms": 1.61,
+                "rc": 1,
+                "stderr": "\ngzip: asset-gzip: unexpected end of file\n",
+                "sha": "9f8286f425d7daf27f809f5b0b7571dd6d103addaea66eae083c9a0c40aed48e",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18188 kB",
+                  "Threads": "1"
+                }
+              }
+            ],
+            "source": "gzip"
+          },
+          {
+            "id": 5,
+            "source": "复测",
+            "rows": [
+              {
+                "ts": 1797236151.800729,
+                "elapsed_ms": 2.11,
+                "rc": 0,
+                "stderr": "",
+                "sha": "9725d71ed668e669914af38e7b8279fc9eac658f68e9b2f8a60b3772e4712246",
+                "ok": true,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "43116 kB",
+                  "Threads": "3"
+                }
+              }
+            ]
+          }
+        ],
+        "attempts": [
+          {
+            "plan": {
+              "scope": "endpoint",
+              "session": 2,
+              "target": "asset-gzip",
+              "old": "9f8286f425d7daf27f809f5b0b7571dd6d103addaea66eae083c9a0c40aed48e",
+              "new": "9725d71ed668e669914af38e7b8279fc9eac658f68e9b2f8a60b3772e4712246",
+              "reverse": false,
+              "evidence": 1,
+              "risk": "实验专用",
+              "impact": "单个临时文件",
+              "steps": "原子恢复预置样本",
+              "rollback": "另行审批恢复原始字节",
+              "verify": "检查返回码、输出和受限路径",
+              "expires": 1797236751
+            },
+            "grant": {
+              "role": "endpoint",
+              "hash": "d7b76908a3d0633057fb92419170843c7167b40864c0b8f2462c3fa4d81b4526",
+              "until": 1797236331.3095372,
+              "spent": true
+            },
+            "after": {
+              "ts": 1797236151.3205225,
+              "elapsed_ms": 3.11,
+              "rc": 0,
+              "stderr": "",
+              "sha": "9725d71ed668e669914af38e7b8279fc9eac658f68e9b2f8a60b3772e4712246",
+              "ok": true,
+              "negative": 403,
+              "collector": {
+                "VmRSS": "42916 kB",
+                "Threads": "3"
+              }
+            },
+            "passed": true
+          },
+          {
+            "plan": {
+              "scope": "endpoint",
+              "session": 2,
+              "target": "asset-gzip",
+              "old": "9725d71ed668e669914af38e7b8279fc9eac658f68e9b2f8a60b3772e4712246",
+              "new": "9f8286f425d7daf27f809f5b0b7571dd6d103addaea66eae083c9a0c40aed48e",
+              "reverse": true,
+              "evidence": 2,
+              "risk": "实验专用",
+              "impact": "单个临时文件",
+              "steps": "原子恢复预置样本",
+              "rollback": "另行审批恢复原始字节",
+              "verify": "检查返回码、输出和受限路径",
+              "expires": 1797236751
+            },
+            "grant": {
+              "role": "endpoint",
+              "hash": "07f75ce13fabbcb8463726ddfd0ade8eaacd076b014ef265041d33c769e70236",
+              "until": 1797236331.3342907,
+              "spent": true
+            },
+            "after": {
+              "ts": 1797236151.3434322,
+              "elapsed_ms": 2.63,
+              "rc": 1,
+              "stderr": "\ngzip: asset-gzip: unexpected end of file\n",
+              "sha": "9f8286f425d7daf27f809f5b0b7571dd6d103addaea66eae083c9a0c40aed48e",
+              "ok": false,
+              "negative": 403,
+              "collector": {
+                "VmRSS": "42988 kB",
+                "Threads": "3"
+              }
+            },
+            "passed": true
+          },
+          {
+            "plan": {
+              "scope": "endpoint",
+              "session": 2,
+              "target": "asset-gzip",
+              "old": "9f8286f425d7daf27f809f5b0b7571dd6d103addaea66eae083c9a0c40aed48e",
+              "new": "9725d71ed668e669914af38e7b8279fc9eac658f68e9b2f8a60b3772e4712246",
+              "reverse": false,
+              "evidence": 4,
+              "risk": "实验专用",
+              "impact": "单个临时文件",
+              "steps": "原子恢复预置样本",
+              "rollback": "另行审批恢复原始字节",
+              "verify": "检查返回码、输出和受限路径",
+              "expires": 1797236751
+            },
+            "grant": {
+              "role": "endpoint",
+              "hash": "f3f52c540669397a9a14f301ec2ed318764dc156f7f684b29272ca4d3327d716",
+              "until": 1797236331.7905316,
+              "spent": true
+            },
+            "after": {
+              "ts": 1797236151.800729,
+              "elapsed_ms": 2.11,
+              "rc": 0,
+              "stderr": "",
+              "sha": "9725d71ed668e669914af38e7b8279fc9eac658f68e9b2f8a60b3772e4712246",
+              "ok": true,
+              "negative": 403,
+              "collector": {
+                "VmRSS": "43116 kB",
+                "Threads": "3"
+              }
+            },
+            "passed": true
+          }
+        ],
+        "notes": [
+          "重新调查"
+        ],
+        "state": "closed",
+        "hypotheses": [
+          "终端配置偏差",
+          "后台配置偏差",
+          "应用或策略问题"
+        ],
+        "advice": {
+          "mode": "规则模式"
+        },
+        "deadline": 1797236451.3538969,
+        "finding": "压缩文件被截断",
+        "ref": 4,
+        "plan": {
+          "scope": "endpoint",
+          "session": 2,
+          "target": "asset-gzip",
+          "old": "9f8286f425d7daf27f809f5b0b7571dd6d103addaea66eae083c9a0c40aed48e",
+          "new": "9725d71ed668e669914af38e7b8279fc9eac658f68e9b2f8a60b3772e4712246",
+          "reverse": false,
+          "evidence": 4,
+          "risk": "实验专用",
+          "impact": "单个临时文件",
+          "steps": "原子恢复预置样本",
+          "rollback": "另行审批恢复原始字节",
+          "verify": "检查返回码、输出和受限路径",
+          "expires": 1797236751
+        },
+        "hash": "f3f52c540669397a9a14f301ec2ed318764dc156f7f684b29272ca4d3327d716",
+        "grant": {
+          "role": "endpoint",
+          "hash": "f3f52c540669397a9a14f301ec2ed318764dc156f7f684b29272ca4d3327d716",
+          "until": 1797236331.7905316,
+          "spent": true
+        },
+        "case": {
+          "product": "gzip",
+          "version": "gzip 1.13",
+          "os": "Linux",
+          "code": "gzip_error",
+          "feature": "压缩文件被截断",
+          "signature": "unexpected end of file",
+          "risk": "中",
+          "verified": true,
+          "source": "会话 2",
+          "valid": 1805012151.8124359,
+          "answer": "仅限隔离样本，核验摘要后恢复已知副本",
+          "details": "原始描述、证据、失败步骤和验证结果见同一会话",
+          "refs": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "published": true
+      },
+      "events": [
+        [
+          19,
+          2,
+          1797236150.867807,
+          "user",
+          "report",
+          "consent"
+        ],
+        [
+          20,
+          2,
+          1797236150.8707645,
+          "user",
+          "consent",
+          "collect"
+        ],
+        [
+          21,
+          2,
+          1797236151.259601,
+          "agent",
+          "probe",
+          "approval"
+        ],
+        [
+          22,
+          2,
+          1797236151.3097658,
+          "endpoint",
+          "approve",
+          "approved"
+        ],
+        [
+          23,
+          2,
+          1797236151.3132157,
+          "execute",
+          "consume",
+          "reconcile"
+        ],
+        [
+          24,
+          2,
+          1797236151.324511,
+          "execute",
+          "execute",
+          "confirm"
+        ],
+        [
+          25,
+          2,
+          1797236151.330897,
+          "tech",
+          "rollback",
+          "approval"
+        ],
+        [
+          26,
+          2,
+          1797236151.334482,
+          "endpoint",
+          "approve",
+          "approved"
+        ],
+        [
+          27,
+          2,
+          1797236151.3376687,
+          "execute",
+          "consume",
+          "reconcile"
+        ],
+        [
+          28,
+          2,
+          1797236151.3459682,
+          "execute",
+          "execute",
+          "human"
+        ],
+        [
+          29,
+          2,
+          1797236151.3500872,
+          "tech",
+          "retry",
+          "consent"
+        ],
+        [
+          30,
+          2,
+          1797236151.3541234,
+          "user",
+          "consent",
+          "collect"
+        ],
+        [
+          31,
+          2,
+          1797236151.7565136,
+          "agent",
+          "probe",
+          "approval"
+        ],
+        [
+          32,
+          2,
+          1797236151.7906566,
+          "endpoint",
+          "approve",
+          "approved"
+        ],
+        [
+          33,
+          2,
+          1797236151.7954645,
+          "execute",
+          "consume",
+          "reconcile"
+        ],
+        [
+          34,
+          2,
+          1797236151.8033466,
+          "execute",
+          "execute",
+          "confirm"
+        ],
+        [
+          35,
+          2,
+          1797236151.8125734,
+          "user",
+          "resolved",
+          "review"
+        ],
+        [
+          36,
+          2,
+          1797236151.8174257,
+          "review",
+          "publish",
+          "closed"
+        ]
+      ]
+    },
+    {
+      "tool": "pdf",
+      "version": "pdfinfo version 26.05.0",
+      "baseline": {
+        "ts": 1797236151.9501677,
+        "elapsed_ms": 24.51,
+        "rc": 0,
+        "stderr": "",
+        "sha": "edbf7716020dd2156325aefa208793da2754b5f63203543f3d20578269cfc23e",
+        "ok": true,
+        "negative": 403,
+        "collector": {
+          "VmRSS": "22244 kB",
+          "Threads": "2"
+        }
+      },
+      "session": {
+        "description": "测试样本处理失败",
+        "product": "pdf",
+        "version": "pdfinfo version 26.05.0",
+        "os": "",
+        "code": "",
+        "feature": "",
+        "id": 3,
+        "rev": 18,
+        "hits": [],
+        "evidence": [
+          {
+            "id": 1,
+            "rows": [
+              {
+                "phase": "before",
+                "ts": 1797236152.1143336,
+                "elapsed_ms": 24.6,
+                "rc": 1,
+                "stderr": "Syntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't read xref table\n",
+                "sha": "6997f71a2559be803cb35a12969e0dca1e4b27c3812a222c9625059c9ecd9ec8",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "22012 kB",
+                  "Threads": "1"
+                }
+              },
+              {
+                "phase": "during",
+                "ts": 1797236152.2411137,
+                "elapsed_ms": 24.11,
+                "rc": 1,
+                "stderr": "Syntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't read xref table\n",
+                "sha": "6997f71a2559be803cb35a12969e0dca1e4b27c3812a222c9625059c9ecd9ec8",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "21996 kB",
+                  "Threads": "1"
+                }
+              },
+              {
+                "phase": "after",
+                "ts": 1797236152.3629594,
+                "elapsed_ms": 16.69,
+                "rc": 1,
+                "stderr": "Syntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't read xref table\n",
+                "sha": "6997f71a2559be803cb35a12969e0dca1e4b27c3812a222c9625059c9ecd9ec8",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "22108 kB",
+                  "Threads": "1"
+                }
+              }
+            ],
+            "source": "pdfinfo"
+          },
+          {
+            "id": 2,
+            "source": "复测",
+            "rows": [
+              {
+                "ts": 1797236152.6876729,
+                "elapsed_ms": 28.83,
+                "rc": 0,
+                "stderr": "",
+                "sha": "edbf7716020dd2156325aefa208793da2754b5f63203543f3d20578269cfc23e",
+                "ok": true,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "46424 kB",
+                  "Threads": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "source": "复测",
+            "rows": [
+              {
+                "ts": 1797236152.7634232,
+                "elapsed_ms": 30.86,
+                "rc": 1,
+                "stderr": "Syntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't read xref table\n",
+                "sha": "6997f71a2559be803cb35a12969e0dca1e4b27c3812a222c9625059c9ecd9ec8",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "46488 kB",
+                  "Threads": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "rows": [
+              {
+                "phase": "before",
+                "ts": 1797236152.9259956,
+                "elapsed_ms": 20.54,
+                "rc": 1,
+                "stderr": "Syntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't read xref table\n",
+                "sha": "6997f71a2559be803cb35a12969e0dca1e4b27c3812a222c9625059c9ecd9ec8",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "22004 kB",
+                  "Threads": "1"
+                }
+              },
+              {
+                "phase": "during",
+                "ts": 1797236153.0573418,
+                "elapsed_ms": 26.83,
+                "rc": 1,
+                "stderr": "Syntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't read xref table\n",
+                "sha": "6997f71a2559be803cb35a12969e0dca1e4b27c3812a222c9625059c9ecd9ec8",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "21988 kB",
+                  "Threads": "1"
+                }
+              },
+              {
+                "phase": "after",
+                "ts": 1797236153.2034237,
+                "elapsed_ms": 27.93,
+                "rc": 1,
+                "stderr": "Syntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't read xref table\n",
+                "sha": "6997f71a2559be803cb35a12969e0dca1e4b27c3812a222c9625059c9ecd9ec8",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "22100 kB",
+                  "Threads": "1"
+                }
+              }
+            ],
+            "source": "pdfinfo"
+          },
+          {
+            "id": 5,
+            "source": "复测",
+            "rows": [
+              {
+                "ts": 1797236153.4517453,
+                "elapsed_ms": 24.13,
+                "rc": 0,
+                "stderr": "",
+                "sha": "edbf7716020dd2156325aefa208793da2754b5f63203543f3d20578269cfc23e",
+                "ok": true,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "46600 kB",
+                  "Threads": "3"
+                }
+              }
+            ]
+          }
+        ],
+        "attempts": [
+          {
+            "plan": {
+              "scope": "endpoint",
+              "session": 3,
+              "target": "asset-pdf",
+              "old": "6997f71a2559be803cb35a12969e0dca1e4b27c3812a222c9625059c9ecd9ec8",
+              "new": "edbf7716020dd2156325aefa208793da2754b5f63203543f3d20578269cfc23e",
+              "reverse": false,
+              "evidence": 1,
+              "risk": "实验专用",
+              "impact": "单个临时文件",
+              "steps": "原子恢复预置样本",
+              "rollback": "另行审批恢复原始字节",
+              "verify": "检查返回码、输出和受限路径",
+              "expires": 1797236752
+            },
+            "grant": {
+              "role": "endpoint",
+              "hash": "76f875eee8d19f24eb6e1e735cb50438f566094f4974ccea84788721b187ce36",
+              "until": 1797236332.6468647,
+              "spent": true
+            },
+            "after": {
+              "ts": 1797236152.6876729,
+              "elapsed_ms": 28.83,
+              "rc": 0,
+              "stderr": "",
+              "sha": "edbf7716020dd2156325aefa208793da2754b5f63203543f3d20578269cfc23e",
+              "ok": true,
+              "negative": 403,
+              "collector": {
+                "VmRSS": "46424 kB",
+                "Threads": "3"
+              }
+            },
+            "passed": true
+          },
+          {
+            "plan": {
+              "scope": "endpoint",
+              "session": 3,
+              "target": "asset-pdf",
+              "old": "edbf7716020dd2156325aefa208793da2754b5f63203543f3d20578269cfc23e",
+              "new": "6997f71a2559be803cb35a12969e0dca1e4b27c3812a222c9625059c9ecd9ec8",
+              "reverse": true,
+              "evidence": 2,
+              "risk": "实验专用",
+              "impact": "单个临时文件",
+              "steps": "原子恢复预置样本",
+              "rollback": "另行审批恢复原始字节",
+              "verify": "检查返回码、输出和受限路径",
+              "expires": 1797236752
+            },
+            "grant": {
+              "role": "endpoint",
+              "hash": "20474795ec20ff2fb9f78e1085aef6669dffe13e192ffaa99abd5395d5ce247c",
+              "until": 1797236332.7149382,
+              "spent": true
+            },
+            "after": {
+              "ts": 1797236152.7634232,
+              "elapsed_ms": 30.86,
+              "rc": 1,
+              "stderr": "Syntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't read xref table\n",
+              "sha": "6997f71a2559be803cb35a12969e0dca1e4b27c3812a222c9625059c9ecd9ec8",
+              "ok": false,
+              "negative": 403,
+              "collector": {
+                "VmRSS": "46488 kB",
+                "Threads": "3"
+              }
+            },
+            "passed": true
+          },
+          {
+            "plan": {
+              "scope": "endpoint",
+              "session": 3,
+              "target": "asset-pdf",
+              "old": "6997f71a2559be803cb35a12969e0dca1e4b27c3812a222c9625059c9ecd9ec8",
+              "new": "edbf7716020dd2156325aefa208793da2754b5f63203543f3d20578269cfc23e",
+              "reverse": false,
+              "evidence": 4,
+              "risk": "实验专用",
+              "impact": "单个临时文件",
+              "steps": "原子恢复预置样本",
+              "rollback": "另行审批恢复原始字节",
+              "verify": "检查返回码、输出和受限路径",
+              "expires": 1797236753
+            },
+            "grant": {
+              "role": "endpoint",
+              "hash": "abef453de8deba0369bab8ba844ebba7a9aa9357c11153236944a61add5467df",
+              "until": 1797236333.406765,
+              "spent": true
+            },
+            "after": {
+              "ts": 1797236153.4517453,
+              "elapsed_ms": 24.13,
+              "rc": 0,
+              "stderr": "",
+              "sha": "edbf7716020dd2156325aefa208793da2754b5f63203543f3d20578269cfc23e",
+              "ok": true,
+              "negative": 403,
+              "collector": {
+                "VmRSS": "46600 kB",
+                "Threads": "3"
+              }
+            },
+            "passed": true
+          }
+        ],
+        "notes": [
+          "重新调查"
+        ],
+        "state": "closed",
+        "hypotheses": [
+          "终端配置偏差",
+          "后台配置偏差",
+          "应用或策略问题"
+        ],
+        "advice": {
+          "mode": "规则模式"
+        },
+        "deadline": 1797236452.7899923,
+        "finding": "PDF 尾部缺失",
+        "ref": 4,
+        "plan": {
+          "scope": "endpoint",
+          "session": 3,
+          "target": "asset-pdf",
+          "old": "6997f71a2559be803cb35a12969e0dca1e4b27c3812a222c9625059c9ecd9ec8",
+          "new": "edbf7716020dd2156325aefa208793da2754b5f63203543f3d20578269cfc23e",
+          "reverse": false,
+          "evidence": 4,
+          "risk": "实验专用",
+          "impact": "单个临时文件",
+          "steps": "原子恢复预置样本",
+          "rollback": "另行审批恢复原始字节",
+          "verify": "检查返回码、输出和受限路径",
+          "expires": 1797236753
+        },
+        "hash": "abef453de8deba0369bab8ba844ebba7a9aa9357c11153236944a61add5467df",
+        "grant": {
+          "role": "endpoint",
+          "hash": "abef453de8deba0369bab8ba844ebba7a9aa9357c11153236944a61add5467df",
+          "until": 1797236333.406765,
+          "spent": true
+        },
+        "case": {
+          "product": "pdf",
+          "version": "pdfinfo version 26.05.0",
+          "os": "Linux",
+          "code": "pdf_error",
+          "feature": "PDF 尾部缺失",
+          "signature": "Error",
+          "risk": "中",
+          "verified": true,
+          "source": "会话 3",
+          "valid": 1805012153.4659681,
+          "answer": "仅限隔离样本，核验摘要后恢复已知副本",
+          "details": "原始描述、证据、失败步骤和验证结果见同一会话",
+          "refs": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "published": true
+      },
+      "events": [
+        [
+          37,
+          3,
+          1797236151.9550045,
+          "user",
+          "report",
+          "consent"
+        ],
+        [
+          38,
+          3,
+          1797236151.9587462,
+          "user",
+          "consent",
+          "collect"
+        ],
+        [
+          39,
+          3,
+          1797236152.5579166,
+          "agent",
+          "probe",
+          "approval"
+        ],
+        [
+          40,
+          3,
+          1797236152.6469324,
+          "endpoint",
+          "approve",
+          "approved"
+        ],
+        [
+          41,
+          3,
+          1797236152.6536,
+          "execute",
+          "consume",
+          "reconcile"
+        ],
+        [
+          42,
+          3,
+          1797236152.6909199,
+          "execute",
+          "execute",
+          "confirm"
+        ],
+        [
+          43,
+          3,
+          1797236152.7083666,
+          "tech",
+          "rollback",
+          "approval"
+        ],
+        [
+          44,
+          3,
+          1797236152.7150128,
+          "endpoint",
+          "approve",
+          "approved"
+        ],
+        [
+          45,
+          3,
+          1797236152.7271254,
+          "execute",
+          "consume",
+          "reconcile"
+        ],
+        [
+          46,
+          3,
+          1797236152.7666075,
+          "execute",
+          "execute",
+          "human"
+        ],
+        [
+          47,
+          3,
+          1797236152.782408,
+          "tech",
+          "retry",
+          "consent"
+        ],
+        [
+          48,
+          3,
+          1797236152.7900777,
+          "user",
+          "consent",
+          "collect"
+        ],
+        [
+          49,
+          3,
+          1797236153.3161697,
+          "agent",
+          "probe",
+          "approval"
+        ],
+        [
+          50,
+          3,
+          1797236153.40712,
+          "endpoint",
+          "approve",
+          "approved"
+        ],
+        [
+          51,
+          3,
+          1797236153.420555,
+          "execute",
+          "consume",
+          "reconcile"
+        ],
+        [
+          52,
+          3,
+          1797236153.4553962,
+          "execute",
+          "execute",
+          "confirm"
+        ],
+        [
+          53,
+          3,
+          1797236153.4666972,
+          "user",
+          "resolved",
+          "review"
+        ],
+        [
+          54,
+          3,
+          1797236153.4710102,
+          "review",
+          "publish",
+          "closed"
+        ]
+      ]
+    },
+    {
+      "tool": "curl",
+      "version": "curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.10 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10",
+      "baseline": {
+        "ts": 1797236153.5610657,
+        "elapsed_ms": 18.58,
+        "rc": 0,
+        "stderr": "",
+        "sha": "4d87b2ba941c89a024401092077e063faa4b73f5d87933bba46405cb888a682f",
+        "ok": true,
+        "negative": 403,
+        "collector": {
+          "VmRSS": "22888 kB",
+          "Threads": "2"
+        }
+      },
+      "session": {
+        "description": "测试样本处理失败",
+        "product": "curl",
+        "version": "curl 8.14.1 (x86_64-pc-li",
+        "os": "",
+        "code": "",
+        "feature": "",
+        "id": 4,
+        "rev": 18,
+        "hits": [],
+        "evidence": [
+          {
+            "id": 1,
+            "rows": [
+              {
+                "phase": "before",
+                "ts": 1797236153.7500372,
+                "elapsed_ms": 19.3,
+                "rc": 22,
+                "stderr": "curl: (22) The requested URL returned error: 404\n",
+                "sha": "a8cb490017b28a05c5a94f6af5910202cb023d63424812869d4513f0b66822fd",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18088 kB",
+                  "Threads": "1"
+                }
+              },
+              {
+                "phase": "during",
+                "ts": 1797236153.869882,
+                "elapsed_ms": 16.7,
+                "rc": 22,
+                "stderr": "curl: (22) The requested URL returned error: 404\n",
+                "sha": "a8cb490017b28a05c5a94f6af5910202cb023d63424812869d4513f0b66822fd",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18116 kB",
+                  "Threads": "1"
+                }
+              },
+              {
+                "phase": "after",
+                "ts": 1797236153.9890254,
+                "elapsed_ms": 14.92,
+                "rc": 22,
+                "stderr": "curl: (22) The requested URL returned error: 404\n",
+                "sha": "a8cb490017b28a05c5a94f6af5910202cb023d63424812869d4513f0b66822fd",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18124 kB",
+                  "Threads": "1"
+                }
+              }
+            ],
+            "source": "curl"
+          },
+          {
+            "id": 2,
+            "source": "复测",
+            "rows": [
+              {
+                "ts": 1797236154.2736223,
+                "elapsed_ms": 12.14,
+                "rc": 0,
+                "stderr": "",
+                "sha": "4d87b2ba941c89a024401092077e063faa4b73f5d87933bba46405cb888a682f",
+                "ok": true,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "46724 kB",
+                  "Threads": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "source": "复测",
+            "rows": [
+              {
+                "ts": 1797236154.3258648,
+                "elapsed_ms": 17.6,
+                "rc": 22,
+                "stderr": "curl: (22) The requested URL returned error: 404\n",
+                "sha": "a8cb490017b28a05c5a94f6af5910202cb023d63424812869d4513f0b66822fd",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "46728 kB",
+                  "Threads": "3"
+                }
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "rows": [
+              {
+                "phase": "before",
+                "ts": 1797236154.4605594,
+                "elapsed_ms": 24.17,
+                "rc": 22,
+                "stderr": "curl: (22) The requested URL returned error: 404\n",
+                "sha": "a8cb490017b28a05c5a94f6af5910202cb023d63424812869d4513f0b66822fd",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18092 kB",
+                  "Threads": "1"
+                }
+              },
+              {
+                "phase": "during",
+                "ts": 1797236154.5851755,
+                "elapsed_ms": 21.68,
+                "rc": 22,
+                "stderr": "curl: (22) The requested URL returned error: 404\n",
+                "sha": "a8cb490017b28a05c5a94f6af5910202cb023d63424812869d4513f0b66822fd",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18120 kB",
+                  "Threads": "1"
+                }
+              },
+              {
+                "phase": "after",
+                "ts": 1797236154.7122169,
+                "elapsed_ms": 24.28,
+                "rc": 22,
+                "stderr": "curl: (22) The requested URL returned error: 404\n",
+                "sha": "a8cb490017b28a05c5a94f6af5910202cb023d63424812869d4513f0b66822fd",
+                "ok": false,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "18128 kB",
+                  "Threads": "1"
+                }
+              }
+            ],
+            "source": "curl"
+          },
+          {
+            "id": 5,
+            "source": "复测",
+            "rows": [
+              {
+                "ts": 1797236154.9053931,
+                "elapsed_ms": 22.64,
+                "rc": 0,
+                "stderr": "",
+                "sha": "4d87b2ba941c89a024401092077e063faa4b73f5d87933bba46405cb888a682f",
+                "ok": true,
+                "negative": 403,
+                "collector": {
+                  "VmRSS": "46824 kB",
+                  "Threads": "3"
+                }
+              }
+            ]
+          }
+        ],
+        "attempts": [
+          {
+            "plan": {
+              "scope": "endpoint",
+              "session": 4,
+              "target": "asset-curl",
+              "old": "a8cb490017b28a05c5a94f6af5910202cb023d63424812869d4513f0b66822fd",
+              "new": "4d87b2ba941c89a024401092077e063faa4b73f5d87933bba46405cb888a682f",
+              "reverse": false,
+              "evidence": 1,
+              "risk": "实验专用",
+              "impact": "单个临时文件",
+              "steps": "原子恢复预置样本",
+              "rollback": "另行审批恢复原始字节",
+              "verify": "检查返回码、输出和受限路径",
+              "expires": 1797236754
+            },
+            "grant": {
+              "role": "endpoint",
+              "hash": "899c4f49b731b5454bcb6d73fa695cd78d28871a38807b8838ee9a714c7fcd06",
+              "until": 1797236334.2525806,
+              "spent": true
+            },
+            "after": {
+              "ts": 1797236154.2736223,
+              "elapsed_ms": 12.14,
+              "rc": 0,
+              "stderr": "",
+              "sha": "4d87b2ba941c89a024401092077e063faa4b73f5d87933bba46405cb888a682f",
+              "ok": true,
+              "negative": 403,
+              "collector": {
+                "VmRSS": "46724 kB",
+                "Threads": "3"
+              }
+            },
+            "passed": true
+          },
+          {
+            "plan": {
+              "scope": "endpoint",
+              "session": 4,
+              "target": "asset-curl",
+              "old": "4d87b2ba941c89a024401092077e063faa4b73f5d87933bba46405cb888a682f",
+              "new": "a8cb490017b28a05c5a94f6af5910202cb023d63424812869d4513f0b66822fd",
+              "reverse": true,
+              "evidence": 2,
+              "risk": "实验专用",
+              "impact": "单个临时文件",
+              "steps": "原子恢复预置样本",
+              "rollback": "另行审批恢复原始字节",
+              "verify": "检查返回码、输出和受限路径",
+              "expires": 1797236754
+            },
+            "grant": {
+              "role": "endpoint",
+              "hash": "7e9f74db0ee14ca821ea0d98fe53a172dd3c028b2d26bcf52491a6fe9a913ddc",
+              "until": 1797236334.296199,
+              "spent": true
+            },
+            "after": {
+              "ts": 1797236154.3258648,
+              "elapsed_ms": 17.6,
+              "rc": 22,
+              "stderr": "curl: (22) The requested URL returned error: 404\n",
+              "sha": "a8cb490017b28a05c5a94f6af5910202cb023d63424812869d4513f0b66822fd",
+              "ok": false,
+              "negative": 403,
+              "collector": {
+                "VmRSS": "46728 kB",
+                "Threads": "3"
+              }
+            },
+            "passed": true
+          },
+          {
+            "plan": {
+              "scope": "endpoint",
+              "session": 4,
+              "target": "asset-curl",
+              "old": "a8cb490017b28a05c5a94f6af5910202cb023d63424812869d4513f0b66822fd",
+              "new": "4d87b2ba941c89a024401092077e063faa4b73f5d87933bba46405cb888a682f",
+              "reverse": false,
+              "evidence": 4,
+              "risk": "实验专用",
+              "impact": "单个临时文件",
+              "steps": "原子恢复预置样本",
+              "rollback": "另行审批恢复原始字节",
+              "verify": "检查返回码、输出和受限路径",
+              "expires": 1797236754
+            },
+            "grant": {
+              "role": "endpoint",
+              "hash": "52d7903041a11df9b83781adc67cbc72cfe66f5223ddc410981f4b599cd45295",
+              "until": 1797236334.8736508,
+              "spent": true
+            },
+            "after": {
+              "ts": 1797236154.9053931,
+              "elapsed_ms": 22.64,
+              "rc": 0,
+              "stderr": "",
+              "sha": "4d87b2ba941c89a024401092077e063faa4b73f5d87933bba46405cb888a682f",
+              "ok": true,
+              "negative": 403,
+              "collector": {
+                "VmRSS": "46824 kB",
+                "Threads": "3"
+              }
+            },
+            "passed": true
+          }
+        ],
+        "notes": [
+          "重新调查"
+        ],
+        "state": "closed",
+        "hypotheses": [
+          "终端配置偏差",
+          "后台配置偏差",
+          "应用或策略问题"
+        ],
+        "advice": {
+          "mode": "规则模式"
+        },
+        "deadline": 1797236454.3381977,
+        "finding": "本地下载路径不存在",
+        "ref": 4,
+        "plan": {
+          "scope": "endpoint",
+          "session": 4,
+          "target": "asset-curl",
+          "old": "a8cb490017b28a05c5a94f6af5910202cb023d63424812869d4513f0b66822fd",
+          "new": "4d87b2ba941c89a024401092077e063faa4b73f5d87933bba46405cb888a682f",
+          "reverse": false,
+          "evidence": 4,
+          "risk": "实验专用",
+          "impact": "单个临时文件",
+          "steps": "原子恢复预置样本",
+          "rollback": "另行审批恢复原始字节",
+          "verify": "检查返回码、输出和受限路径",
+          "expires": 1797236754
+        },
+        "hash": "52d7903041a11df9b83781adc67cbc72cfe66f5223ddc410981f4b599cd45295",
+        "grant": {
+          "role": "endpoint",
+          "hash": "52d7903041a11df9b83781adc67cbc72cfe66f5223ddc410981f4b599cd45295",
+          "until": 1797236334.8736508,
+          "spent": true
+        },
+        "case": {
+          "product": "curl",
+          "version": "curl 8.14.1 (x86_64-pc-li",
+          "os": "Linux",
+          "code": "curl_error",
+          "feature": "本地下载路径不存在",
+          "signature": "404",
+          "risk": "中",
+          "verified": true,
+          "source": "会话 4",
+          "valid": 1805012154.9172213,
+          "answer": "仅限隔离样本，核验摘要后恢复已知副本",
+          "details": "原始描述、证据、失败步骤和验证结果见同一会话",
+          "refs": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "published": true
+      },
+      "events": [
+        [
+          55,
+          4,
+          1797236153.5800784,
+          "user",
+          "report",
+          "consent"
+        ],
+        [
+          56,
+          4,
+          1797236153.5865963,
+          "user",
+          "consent",
+          "collect"
+        ],
+        [
+          57,
+          4,
+          1797236154.1393273,
+          "agent",
+          "probe",
+          "approval"
+        ],
+        [
+          58,
+          4,
+          1797236154.2526486,
+          "endpoint",
+          "approve",
+          "approved"
+        ],
+        [
+          59,
+          4,
+          1797236154.2566578,
+          "execute",
+          "consume",
+          "reconcile"
+        ],
+        [
+          60,
+          4,
+          1797236154.277884,
+          "execute",
+          "execute",
+          "confirm"
+        ],
+        [
+          61,
+          4,
+          1797236154.2910335,
+          "tech",
+          "rollback",
+          "approval"
+        ],
+        [
+          62,
+          4,
+          1797236154.296301,
+          "endpoint",
+          "approve",
+          "approved"
+        ],
+        [
+          63,
+          4,
+          1797236154.3004134,
+          "execute",
+          "consume",
+          "reconcile"
+        ],
+        [
+          64,
+          4,
+          1797236154.3282475,
+          "execute",
+          "execute",
+          "human"
+        ],
+        [
+          65,
+          4,
+          1797236154.3323667,
+          "tech",
+          "retry",
+          "consent"
+        ],
+        [
+          66,
+          4,
+          1797236154.3383207,
+          "user",
+          "consent",
+          "collect"
+        ],
+        [
+          67,
+          4,
+          1797236154.8188095,
+          "agent",
+          "probe",
+          "approval"
+        ],
+        [
+          68,
+          4,
+          1797236154.8737843,
+          "endpoint",
+          "approve",
+          "approved"
+        ],
+        [
+          69,
+          4,
+          1797236154.8767388,
+          "execute",
+          "consume",
+          "reconcile"
+        ],
+        [
+          70,
+          4,
+          1797236154.9087448,
+          "execute",
+          "execute",
+          "confirm"
+        ],
+        [
+          71,
+          4,
+          1797236154.917382,
+          "user",
+          "resolved",
+          "review"
+        ],
+        [
+          72,
+          4,
+          1797236154.9225056,
+          "review",
+          "publish",
+          "closed"
+        ]
+      ]
+    }
+  ],
+  "http": [
+    [
+      1797236153.559103,
+      "/sample.gz",
+      200
+    ],
+    [
+      1797236153.7484686,
+      "/absent.gz",
+      404
+    ],
+    [
+      1797236153.8686044,
+      "/absent.gz",
+      404
+    ],
+    [
+      1797236153.9864867,
+      "/absent.gz",
+      404
+    ],
+    [
+      1797236154.2721682,
+      "/sample.gz",
+      200
+    ],
+    [
+      1797236154.3243446,
+      "/absent.gz",
+      404
+    ],
+    [
+      1797236154.459487,
+      "/absent.gz",
+      404
+    ],
+    [
+      1797236154.5842388,
+      "/absent.gz",
+      404
+    ],
+    [
+      1797236154.7102113,
+      "/absent.gz",
+      404
+    ],
+    [
+      1797236154.9010382,
+      "/sample.gz",
+      200
+    ]
+  ]
+}

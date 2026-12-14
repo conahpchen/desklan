@@ -1,0 +1,8 @@
+请复现本地测试应用提交。可在另一终端运行 python lab.py test ，然后确认。60 秒内有效。 输入 y 确认 > {'state': 'approval'}
+user consent collect
+backend approve approved
+execute execute confirm
+{'client': {'channel': 'blue', 'rev': 1}, 'code': 'OK', 'negative': 403}
+user resolved review
+review publish closed
+PASS HTTP

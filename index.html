@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>拾证 · IT 调查台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#192e42;font:15px/1.65 system-ui}header{background:#102d40;color:white;padding:18px 5%;display:flex;align-items:center;gap:15px;flex-wrap:wrap}b{font-size:19px}header span{margin-right:auto;color:#a6d5cc}input,textarea,button{font:inherit;padding:8px 12px;border-radius:7px;border:1px solid #ccd7df;min-width:0}button{background:#096c65;color:white;cursor:pointer;border:0;margin:4px}button:hover{background:#13494a}main{width:90%;max-width:1400px;margin:auto}section,article,aside{background:white;padding:19px;border:1px solid #dce4ea;border-radius:12px;margin:14px 0}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}textarea{grid-column:1/-1}h2{font-size:18px;margin:0 0 10px}#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}#cards article{margin-bottom:0;color:#466070}strong{display:block;font-size:26px;color:#106860}#grid{display:grid;grid-template-columns:32% 1fr;gap:15px}aside button{display:block;text-align:left;width:100%;background:#edf4f5;color:#214651;margin:8px 0;overflow-wrap:anywhere}aside button:hover,aside .sel{color:white;background:#176763}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7fa;padding:12px;max-height:365px;overflow:auto}article,aside{min-width:0}summary{cursor:pointer;color:#22645c;padding:6px 0}#msg{color:#a64a20}small{color:#526778} @media(max-width:740px){#grid{display:block}#cards{gap:4px}article{padding:10px}}
+</style>
+<header><b>拾证 / IT 调查台</b><span>本机隔离实验</span><input id="key" type="password" placeholder="粘贴当前角色密钥"><button id="refresh">载入会话</button><button id="audit">审计</button></header>
+<main><p id="msg">仅使用虚构报修信息。密钥仅在本页内存使用。</p><div id="cards"></div>
+<section><h2>提交报修</h2><form id="report"><textarea name="description" required placeholder="描述现象、复现动作及看到的提示"></textarea><input name="product" placeholder="软件（可选）"><input name="version" placeholder="版本"><input name="os" placeholder="操作系统"><input name="code" placeholder="错误码"><input name="feature" placeholder="故障特征"><button>提交</button></form></section>
+<div id="grid"><aside><input id="filter" style="width:100%" placeholder="查找会话、证据、错误码"><div id="list"></div></aside><article id="detail">请先载入会话</article></div><pre id="log" hidden></pre></main>
+<script>
+const $=id=>document.getElementById(id),labels={consent:'待用户同意',collect:'等待助手复现',human:'人工调查',approval:'等待审批',approved:'已授权',reconcile:'待对账',confirm:'等待用户确认',review:'案例审核',paused:'暂停',closed:'已归档'}
+let items=[],id
+function el(p,tag,txt){let x=document.createElement(tag);x.textContent=txt;p.append(x);return x}
+async function request(path,body){
+ let res=await fetch(path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+$('key').value.trim(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
+ let data=await res.json();if(!res.ok)throw Error(res.status+' '+JSON.stringify(data.detail));return data
+}
+function fail(e){$('msg').textContent=e.message}
+async function refresh(){try{items=await request('/sessions');$('msg').textContent='单用户实验 · 操作由服务端按密钥校验 · 点击载入会话刷新';render()}catch(e){fail(e)}}
+function render(){
+ let c=$('cards');c.replaceChildren()
+ for(let [name,n] of [['全部会话',items.length],['待审批',items.filter(x=>x.state==='approval').length],['已归档',items.filter(x=>x.state==='closed').length]])el(el(c,'article',name),'strong',n)
+ let list=$('list'),d=$('detail');list.replaceChildren();d.replaceChildren()
+ let rows=items.filter(x=>JSON.stringify(x).includes($('filter').value)),s=rows.find(x=>x.id===id)||rows[0]
+ if(!s)return
+ for(let x of rows){let btn=el(list,'button','#'+x.id+' · '+labels[x.state]+' ｜ '+x.description.slice(0,42));btn.onclick=()=>{id=x.id;render()};if(x===s)btn.className='sel'}
+ el(d,'h2','#'+s.id+' · '+labels[s.state]);el(d,'p',s.description)
+ el(d,'small',[s.product,s.version,s.os,s.code].join('   '))
+ if(s.state==='consent')el(d,'p','同意后仅采集本机 DeskLab 配置、系统类别及测试请求状态，最长 60 秒。')
+ if(s.state==='collect')el(d,'pre','python agent.py '+s.id)
+ if(s.answer||s.finding)el(d,'p',s.answer||s.finding+' · 证据 #'+s.ref)
+ if(s.plan)el(d,'pre',JSON.stringify(s.plan,null,2))
+ const actions={consent:['同意采集','consent'],cancel:['暂停','cancel'],approve:['批准','approve'],deny:['拒绝','deny'],execute:['执行变更','execute'],resolved:['确认恢复','resolved'],retry:['重新调查','retry'],takeover:['接管','takeover'],rollback:['申请回滚','rollback'],publish:['审核通过','publish'],reject:['退回','reject']}
+ const choices={consent:'consent cancel',collect:'cancel takeover',approval:'approve deny takeover cancel',approved:'execute takeover cancel',confirm:'resolved retry cancel',review:'publish reject',human:'retry',paused:'retry'}
+ let names=(choices[s.state]||'').split(' ').filter(Boolean)
+ if(['human','confirm'].includes(s.state)&&s.attempts.length)names.push('rollback')
+ for(let a of names)el(d,'button',actions[a][0]).onclick=async()=>{try{await request('/sessions/'+s.id,{rev:s.rev,action:a,digest:s.hash||''});await refresh()}catch(e){fail(e)}}
+ for(let [title,v] of [['知识命中',s.hits],['调查假设与模型建议',[s.hypotheses,s.advice]],['证据时间线',s.evidence],['执行及验证',s.attempts],['案例',s.case]])if(v){let z=el(d,'details','');el(z,'summary',title);el(z,'pre',JSON.stringify(v,null,2))}
+}
+$('refresh').onclick=refresh;$('filter').oninput=render;$('key').oninput=()=>{items=[];render();$('log').hidden=true}
+$('report').onsubmit=async e=>{e.preventDefault();try{id=(await request('/sessions',Object.fromEntries(new FormData(e.target)))).id;await refresh()}catch(e){fail(e)}}
+$('audit').onclick=async()=>{try{$('log').textContent=JSON.stringify(await request('/audit'),null,2);$('log').hidden=false}catch(e){fail(e)}}
+</script></html>
