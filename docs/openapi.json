@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Desk Lab",
-    "version": "0.1"
+    "version": "0.2"
   },
   "paths": {
     "/": {
@@ -121,6 +121,120 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{i}/context": {
+      "post": {
+        "summary": "Revise Context",
+        "operationId": "revise_context_sessions__i__context_post",
+        "parameters": [
+          {
+            "name": "i",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "I"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Amend"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{i}/observations": {
+      "post": {
+        "summary": "Observations",
+        "operationId": "observations_sessions__i__observations_post",
+        "parameters": [
+          {
+            "name": "i",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "I"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Import"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -362,6 +476,74 @@
   },
   "components": {
     "schemas": {
+      "Amend": {
+        "properties": {
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,80}$"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ],
+            "title": "Subject",
+            "default": ""
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,80}$"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ],
+            "title": "Request Id",
+            "default": ""
+          },
+          "checks_done": {
+            "items": {
+              "type": "string",
+              "maxLength": 180,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Checks Done"
+          },
+          "confirmed": {
+            "items": {
+              "type": "string",
+              "maxLength": 180,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Confirmed"
+          },
+          "engineer_hint": {
+            "type": "string",
+            "maxLength": 180,
+            "title": "Engineer Hint",
+            "default": ""
+          },
+          "rev": {
+            "type": "integer",
+            "title": "Rev"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rev"
+        ],
+        "title": "Amend"
+      },
       "Batch": {
         "properties": {
           "ticket": {
@@ -445,6 +627,38 @@
         ],
         "title": "Decision"
       },
+      "Event": {
+        "properties": {
+          "user": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,80}$",
+            "title": "User"
+          },
+          "rid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,80}$",
+            "title": "Rid"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "RULE_BLOCK",
+              "FORWARD",
+              "ROLE_REQUIRED",
+              "LOCAL_POLICY_DENY"
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "user",
+          "rid",
+          "reason"
+        ],
+        "title": "Event"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -457,6 +671,50 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Import": {
+        "properties": {
+          "rev": {
+            "type": "integer",
+            "title": "Rev"
+          },
+          "gateway": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Source"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "oa": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Source"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "endpoint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Source"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rev"
+        ],
+        "title": "Import"
       },
       "ProbeBatch": {
         "properties": {
@@ -548,6 +806,60 @@
       },
       "Report": {
         "properties": {
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,80}$"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ],
+            "title": "Subject",
+            "default": ""
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,80}$"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ],
+            "title": "Request Id",
+            "default": ""
+          },
+          "checks_done": {
+            "items": {
+              "type": "string",
+              "maxLength": 180,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Checks Done"
+          },
+          "confirmed": {
+            "items": {
+              "type": "string",
+              "maxLength": 180,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Confirmed"
+          },
+          "engineer_hint": {
+            "type": "string",
+            "maxLength": 180,
+            "title": "Engineer Hint",
+            "default": ""
+          },
           "description": {
             "type": "string",
             "maxLength": 600,
@@ -636,6 +948,36 @@
           "negative"
         ],
         "title": "Row"
+      },
+      "Source": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "ACCESS_DENIED",
+              "TIMEOUT",
+              "NOT_ENABLED",
+              "DATA_LOST",
+              "PARTIAL"
+            ],
+            "title": "Status"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Events"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Source"
       },
       "ValidationError": {
         "properties": {

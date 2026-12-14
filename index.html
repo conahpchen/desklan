@@ -4,10 +4,13 @@
 </style>
 <header><b>拾证 / IT 调查台</b><span>本机隔离实验</span><input id="key" type="password" placeholder="粘贴当前角色密钥"><button id="refresh">载入会话</button><button id="audit">审计</button></header>
 <main><p id="msg">仅使用虚构报修信息。密钥仅在本页内存使用。</p><div id="cards"></div>
-<section><h2>提交报修</h2><form id="report"><textarea name="description" required placeholder="描述现象、复现动作及看到的提示"></textarea><input name="product" placeholder="软件（可选）"><input name="version" placeholder="版本"><input name="os" placeholder="操作系统"><input name="code" placeholder="错误码"><input name="feature" placeholder="故障特征"><button>提交</button></form></section>
+<section><h2>提交报修或工程师建单</h2><form id="report"><textarea name="description" required placeholder="描述现象、复现动作及看到的提示"></textarea><input name="product" placeholder="软件（可选）"><input name="version" placeholder="版本"><input name="os" placeholder="操作系统"><input name="code" placeholder="错误码"><input name="feature" placeholder="故障特征"><input name="subject" placeholder="用户代号，如 A"><input name="request_id" placeholder="请求编号，如 req-23">
+<textarea name="checks_done" placeholder="已排查项目及结果，每行一项"></textarea>
+<textarea name="confirmed" placeholder="工程师确认的事实，每行一项（仅 tech）"></textarea>
+<input name="engineer_hint" placeholder="初判（仅 tech）"><button>提交</button></form></section>
 <div id="grid"><aside><input id="filter" style="width:100%" placeholder="查找会话、证据、错误码"><div id="list"></div></aside><article id="detail">请先载入会话</article></div><pre id="log" hidden></pre></main>
 <script>
-const $=id=>document.getElementById(id),labels={consent:'待用户同意',collect:'等待助手复现',human:'人工调查',approval:'等待审批',approved:'已授权',reconcile:'待对账',confirm:'等待用户确认',review:'案例审核',paused:'暂停',closed:'已归档'}
+const $=id=>document.getElementById(id),labels={investigate:'只读调查',consent:'待用户同意',collect:'等待助手复现',human:'人工调查',approval:'等待审批',approved:'已授权',reconcile:'待对账',confirm:'等待用户确认',review:'案例审核',paused:'暂停',closed:'已归档'}
 let items=[],id
 function el(p,tag,txt){let x=document.createElement(tag);x.textContent=txt;p.append(x);return x}
 async function request(path,body){
@@ -16,6 +19,42 @@ async function request(path,body){
 }
 function fail(e){$('msg').textContent=e.message}
 async function refresh(){try{items=await request('/sessions');$('msg').textContent='单用户实验 · 操作由服务端按密钥校验 · 点击载入会话刷新';render()}catch(e){fail(e)}}
+function splitLines(v){return v.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
+function investigation(d,s){
+ const c=s.context
+ el(d,'h3','建议下一步')
+ el(d,'p',s.next_step)
+ el(d,'small','调查记录仅供核查，不能生成写入授权。')
+ if(s.refs.length)el(d,'p','依据记录 #'+s.refs.join('、#'))
+ el(d,'pre',JSON.stringify({症状:s.signals.symptom,范围:s.signals.scope,浏览器:s.signals.browsers,已排查:s.signals.checks_done,已确认:c.confirmed,初判待核实:s.signals.hint},null,2))
+ const send=async(path,data)=>{await request('/sessions/'+s.id+path,{...data,rev:s.rev});await refresh()}
+ const action=(label,fn)=>{el(d,'button',label).onclick=async()=>{try{await fn()}catch(e){fail(e)}}}
+ if(s.state==='investigate'){
+  if(s.route==='ask_endpoint')action('工程师申请终端摘要',()=>send('',{action:'request_endpoint'}))
+  if(s.route==='await_consent')action('用户同意导入摘要',()=>send('',{action:'allow_summary'}))
+  if(['backend','endpoint_import'].includes(s.route)){
+   el(d,'h3','工程师导入脱敏记录')
+   const example=s.route==='backend'?{gateway:{status:'OK',events:[]},oa:{status:'OK',events:[]}}:{endpoint:{status:'OK',events:[]}}
+   el(d,'small','请填写查询结果。OK 加空数组表示已查无记录，未获权限请使用 ACCESS_DENIED。')
+   el(d,'pre',JSON.stringify({user:c.subject,rid:c.request_id,reason:s.route==='backend'?'RULE_BLOCK':'LOCAL_POLICY_DENY'}))
+   const field=el(d,'textarea','');field.rows=5;field.style.width='100%';field.placeholder=JSON.stringify(example,null,2)
+   action('校验证据并分流',()=>send('/observations',JSON.parse(field.value)))
+  }
+  action('暂停调查',()=>send('',{action:'cancel'}))
+ }
+ const box=el(d,'details','')
+ el(box,'summary','工程师补充或修订调查信息')
+ el(box,'p','保存将开启新一轮调查，保留旧证据并重新核验。')
+ const values={}
+ for(const [key,label] of Object.entries({subject:'用户代号',request_id:'本次请求编号',checks_done:'已排查及结果',confirmed:'工程师确认',engineer_hint:'初判'})){
+   el(box,'small',label)
+   let f=el(box,'textarea','');f.style.width='100%';f.value=Array.isArray(c[key])?c[key].join('\n'):c[key];values[key]=f
+ }
+ el(box,'button','保存并重新调查').onclick=async()=>{try{
+   const data=Object.fromEntries(Object.entries(values).map(([k,f])=>[k,Array.isArray(c[k])?splitLines(f.value):f.value]))
+   await send('/context',data)
+ }catch(e){fail(e)}}
+}
 function render(){
  let c=$('cards');c.replaceChildren()
  for(let [name,n] of [['全部会话',items.length],['待审批',items.filter(x=>x.state==='approval').length],['已归档',items.filter(x=>x.state==='closed').length]])el(el(c,'article',name),'strong',n)
@@ -25,18 +64,22 @@ function render(){
  for(let x of rows){let btn=el(list,'button','#'+x.id+' · '+labels[x.state]+' ｜ '+x.description.slice(0,42));btn.onclick=()=>{id=x.id;render()};if(x===s)btn.className='sel'}
  el(d,'h2','#'+s.id+' · '+labels[s.state]);el(d,'p',s.description)
  el(d,'small',[s.product,s.version,s.os,s.code].join('   '))
+ if(s.route)investigation(d,s)
  if(s.state==='consent')el(d,'p','同意后仅采集本机 DeskLab 配置、系统类别及测试请求状态，最长 60 秒。')
  if(s.state==='collect')el(d,'pre','python agent.py '+s.id)
  if(s.answer||s.finding)el(d,'p',s.answer||s.finding+' · 证据 #'+s.ref)
  if(s.plan)el(d,'pre',JSON.stringify(s.plan,null,2))
  const actions={consent:['同意采集','consent'],cancel:['暂停','cancel'],approve:['批准','approve'],deny:['拒绝','deny'],execute:['执行变更','execute'],resolved:['确认恢复','resolved'],retry:['重新调查','retry'],takeover:['接管','takeover'],rollback:['申请回滚','rollback'],publish:['审核通过','publish'],reject:['退回','reject']}
  const choices={consent:'consent cancel',collect:'cancel takeover',approval:'approve deny takeover cancel',approved:'execute takeover cancel',confirm:'resolved retry cancel',review:'publish reject',human:'retry',paused:'retry'}
- let names=(choices[s.state]||'').split(' ').filter(Boolean)
+ let names=s.route?[]:(choices[s.state]||'').split(' ').filter(Boolean)
  if(['human','confirm'].includes(s.state)&&s.attempts.length)names.push('rollback')
  for(let a of names)el(d,'button',actions[a][0]).onclick=async()=>{try{await request('/sessions/'+s.id,{rev:s.rev,action:a,digest:s.hash||''});await refresh()}catch(e){fail(e)}}
  for(let [title,v] of [['知识命中',s.hits],['调查假设与模型建议',[s.hypotheses,s.advice]],['证据时间线',s.evidence],['执行及验证',s.attempts],['案例',s.case]])if(v){let z=el(d,'details','');el(z,'summary',title);el(z,'pre',JSON.stringify(v,null,2))}
 }
 $('refresh').onclick=refresh;$('filter').oninput=render;$('key').oninput=()=>{items=[];render();$('log').hidden=true}
-$('report').onsubmit=async e=>{e.preventDefault();try{id=(await request('/sessions',Object.fromEntries(new FormData(e.target)))).id;await refresh()}catch(e){fail(e)}}
+$('report').onsubmit=async e=>{e.preventDefault();try{
+ const data=Object.fromEntries(new FormData(e.target))
+ for(let k of ['confirmed','checks_done'])data[k]=splitLines(data[k])
+ id=(await request('/sessions',data)).id;e.target.reset();$('filter').value='';await refresh()}catch(e){fail(e)}}
 $('audit').onclick=async()=>{try{$('log').textContent=JSON.stringify(await request('/audit'),null,2);$('log').hidden=false}catch(e){fail(e)}}
 </script></html>

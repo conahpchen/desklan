@@ -1,0 +1,52 @@
+reg2
+test_invalid_reference (test_advisor.Advisor.test_invalid_reference) ... ok
+test_no_actions (test_advisor.Advisor.test_no_actions) ... ok
+test_unreachable (test_advisor.Advisor.test_unreachable) ... ok
+test_ambiguous_forward_only (test_context.Investigation.test_ambiguous_forward_only) ... ok
+test_approval_order_and_cancel (test_context.Investigation.test_approval_order_and_cancel) ... ok
+test_blank_initial_report_can_be_supplemented (test_context.Investigation.test_blank_initial_report_can_be_supplemented) ... ok
+test_failed_source_is_not_no_match (test_context.Investigation.test_failed_source_is_not_no_match) ... ok
+test_hint_not_proof_and_no_identifier_leakage (test_context.Investigation.test_hint_not_proof_and_no_identifier_leakage) ... ok
+test_new_round_does_not_reuse_old_records (test_context.Investigation.test_new_round_does_not_reuse_old_records) ... ok
+test_no_id_no_link (test_context.Investigation.test_no_id_no_link) ... ok
+test_no_probe_on_timeout_or_ambiguous_symptoms (test_context.Investigation.test_no_probe_on_timeout_or_ambiguous_symptoms) ... ok
+test_random_identifiers_and_event_order (test_context.Investigation.test_random_identifiers_and_event_order) ... ok
+test_replay_and_unsupported_write_rejected (test_context.Investigation.test_replay_and_unsupported_write_rejected) ... ok
+test_same_user_old_request_and_wrong_user (test_context.Investigation.test_same_user_old_request_and_wrong_user) ... ok
+test_tech_can_create_and_user_cannot_forge_confirmation (test_context.Investigation.test_tech_can_create_and_user_cannot_forge_confirmation) ... ok
+test_uncertainty_negation_and_shared_impact (test_context.Investigation.test_uncertainty_negation_and_shared_impact) ... ok
+test_wrong_source_and_bad_roles (test_context.Investigation.test_wrong_source_and_bad_roles) ... ok
+test_auth (test_lab.Lab.test_auth) ... ok
+test_cancel (test_lab.Lab.test_cancel) ... ok
+test_change_after_approval (test_lab.Lab.test_change_after_approval) ... ok
+test_client (test_lab.Lab.test_client) ... ok
+test_cross_component (test_lab.Lab.test_cross_component) ... ok
+test_expiry (test_lab.Lab.test_expiry) ... ok
+test_interrupted (test_lab.Lab.test_interrupted) ... ok
+test_known (test_lab.Lab.test_known) ... ok
+test_management (test_lab.Lab.test_management) ... ok
+test_policy (test_lab.Lab.test_policy) ... ok
+test_unknown_injection (test_lab.Lab.test_unknown_injection) ... ok
+test_version_conflict (test_lab.Lab.test_version_conflict) ... ok
+Ran 29 tests in 1.895s
+OK
+context_test
+T01 gateway gateway True
+T02 role role True
+T03 ask_endpoint local True
+T04 ask_endpoint local True
+T05 conflict conflict True
+T06 gateway gateway True
+T07 role role True
+T08 unavailable unavailable True
+Expected classifications: 16 / 16
+smoke2
+PASS HTTP
+multi2
+PASS git
+PASS gzip
+PASS pdf
+PASS curl
+ui2
+PASS JS unit: OA evidence import, request and conflict controls.
+PASS JS unit: archived sessions, selection, evidence filtering, audit rendering. Stub DOM and fetch.

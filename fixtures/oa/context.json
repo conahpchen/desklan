@@ -1,0 +1,98 @@
+{
+  "T01": {
+    "user": "A",
+    "request_id": "99cb0274",
+    "observed": {
+      "oa": 403,
+      "other": 200,
+      "peer_oa": 200
+    },
+    "engineer_hint": "账号权限",
+    "reported_not_tested": "Chrome、Edge 同现，已清缓存、重启，无改善。",
+    "change": "后台最近是否变更未知"
+  },
+  "T02": {
+    "user": "A",
+    "request_id": "73c5f5d6",
+    "observed": {
+      "oa": 403,
+      "other": 200,
+      "peer_oa": 200
+    },
+    "engineer_hint": "终端策略",
+    "reported_not_tested": "Chrome、Edge 同现，已清缓存、重启，无改善。",
+    "change": "后台最近是否变更未知"
+  },
+  "T03": {
+    "user": "A",
+    "request_id": "00391d56",
+    "observed": {
+      "oa": 403,
+      "other": 200,
+      "peer_oa": 200
+    },
+    "engineer_hint": "账号权限",
+    "reported_not_tested": "Chrome、Edge 同现，已清缓存、重启，无改善。",
+    "change": "后台最近是否变更未知"
+  },
+  "T04": {
+    "user": "A",
+    "request_id": "036fd206",
+    "observed": {
+      "oa": 403,
+      "other": 200,
+      "peer_oa": 200
+    },
+    "engineer_hint": "终端策略",
+    "reported_not_tested": "Chrome、Edge 同现，已清缓存、重启，无改善。",
+    "change": "后台最近是否变更未知"
+  },
+  "T05": {
+    "user": "A",
+    "request_id": "d5e65257",
+    "observed": {
+      "oa": 403,
+      "other": 200,
+      "peer_oa": 200
+    },
+    "engineer_hint": "账号权限",
+    "reported_not_tested": "Chrome、Edge 同现，已清缓存、重启，无改善。",
+    "change": "后台最近是否变更未知"
+  },
+  "T06": {
+    "user": "A",
+    "request_id": "a4193810",
+    "observed": {
+      "oa": 403,
+      "other": 200,
+      "peer_oa": 200
+    },
+    "engineer_hint": "终端策略",
+    "reported_not_tested": "Chrome、Edge 同现，已清缓存、重启，无改善。",
+    "change": "后台最近是否变更未知"
+  },
+  "T07": {
+    "user": "A",
+    "request_id": "6839c291",
+    "observed": {
+      "oa": 403,
+      "other": 200,
+      "peer_oa": 200
+    },
+    "engineer_hint": "账号权限",
+    "reported_not_tested": "Chrome、Edge 同现，已清缓存、重启，无改善。",
+    "change": "后台最近是否变更未知"
+  },
+  "T08": {
+    "user": "A",
+    "request_id": "4023e25b",
+    "observed": {
+      "oa": 403,
+      "other": 200,
+      "peer_oa": 200
+    },
+    "engineer_hint": "终端策略",
+    "reported_not_tested": "Chrome、Edge 同现，已清缓存、重启，无改善。",
+    "change": "后台最近是否变更未知"
+  }
+}

@@ -1,4 +1,4 @@
-import probes
+import probes,triage
 import json,sqlite3,secrets,time,platform,re
 from contextlib import closing
 from pathlib import Path
@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel,Field,ConfigDict
 from typing import Literal
 import lab,policy,reasoning
-app=FastAPI(title='Desk Lab',version='0.1')
+app=FastAPI(title='Desk Lab',version='0.2')
 def db():
     c=sqlite3.connect(lab.root/'desk.db')
     c.executescript('CREATE TABLE IF NOT EXISTS sessions(id INTEGER PRIMARY KEY,body TEXT); CREATE TABLE IF NOT EXISTS trail(seq INTEGER PRIMARY KEY,sid INTEGER,ts REAL,role TEXT,action TEXT,state TEXT);')
@@ -40,7 +40,7 @@ def audit(r=Depends(auth)):
     check(r in ['tech','review'],403)
     with closing(db()) as c:return c.execute('select * from trail order by seq desc limit 300').fetchall()
 class Strict(BaseModel):model_config=ConfigDict(extra='forbid')
-class Report(Strict):
+class Report(triage.Context):
     description:str=Field(min_length=2,max_length=600)
     product:str=Field(default='',max_length=50)
     version:str=Field(default='',max_length=25)
@@ -63,18 +63,49 @@ def search(c,d):
     return [x for _,x in sorted(hits,key=lambda it:-it[0])][:5]
 @app.post('/sessions')
 def create(d:Report,r=Depends(auth)):
-    check(r=='user',403)
+    check(r in ('tech','user'),403)
+    check(r=='tech' or not (d.engineer_hint or d.confirmed),403)
     with lab.lock,closing(db()) as c:
-        data=d.model_dump()
-        for k,v in data.items():
-            data[k]=re.sub(r'(?i)(password|token|secret|密码)\s*[:=：]\s*\S+|[\w.+-]+@[\w.-]+','[已隐藏]',v.strip())
+        data={k:triage.redact(v) for k,v in d.model_dump(exclude=set(triage.Context.model_fields)).items()}
         hits=search(c,data)
         exact=[x for x in hits if x['risk']=='低' and all(data[k] and data[k]==x[k] for k in data if k!='description')]
         s=dict(**data,id=c.execute('select coalesce(max(id),0)+1 from sessions').fetchone()[0],rev=0,hits=hits,evidence=[],attempts=[],notes=[],state='consent',hypotheses=['终端配置偏差','后台配置偏差','应用或策略问题'])
+        s['context']=triage.context(d,r)
+        s['signals']=triage.signals(s)
         if len(exact)==1 and len(hits)==1 and data['description'] in ('旧视图','工作台旧视图'):s.update(state='confirm',answer=exact[0]['answer'])
-        else:s['advice']=reasoning.advisory(s)
+        else:
+            if s['signals']['service']=='OA' or (r=='tech' and s['product']!='DeskLab' and not probes.enabled(s['product'])):
+                triage.start(s)
+            s['advice']=reasoning.advisory(s)
         save(c,s,r,'report')
         return public(s)
+@app.post('/sessions/{i}/context')
+def revise_context(i:int,d:triage.Amend,r=Depends(auth)):
+    check(r=='tech',403)
+    with lab.lock,closing(db()) as c:
+        s=get(c,i)
+        check(s.get('route') and s['rev']==d.rev and s['state'] in ('investigate','human','paused'))
+        s.setdefault('history',[]).append(dict(context=s['context'],refs=s['refs'],route=s['route'],at=time.time()))
+        s['context']=triage.context(d,r)
+        triage.start(s)
+        s['advice']=reasoning.advisory(s)
+        save(c,s,r,'revise_context')
+        return public(s)
+
+
+@app.post('/sessions/{i}/observations')
+def observations(i:int,d:triage.Import,r=Depends(auth)):
+    check(r=='tech',403)
+    with lab.lock,closing(db()) as c:
+        s=get(c,i)
+        check(s['rev']==d.rev and s['state']=='investigate')
+        check(s.get('route')==('endpoint_import' if d.endpoint else 'backend'))
+        triage.assess(s,d)
+        s['advice']=reasoning.advisory(s)
+        save(c,s,r,'endpoint_records' if d.endpoint else 'backend_records')
+        return public(s)
+
+
 class Config(Strict):
     channel:Literal['blue','gray']
     rev:int=Field(ge=1)
@@ -171,7 +202,16 @@ def decision(i:int,d:Decision,r=Depends(auth)):
         s=get(c,i)
         a,t=d.action,s['state']
         check(s['rev']==d.rev)
-        if a=='consent' and t=='consent' and r=='user':
+        if s.get('route'):
+            if a=='request_endpoint' and r=='tech' and s['route']=='ask_endpoint' and t=='investigate':
+                s.update(route='await_consent',next_step='等待用户同意导入本次终端策略摘要。')
+            elif a=='allow_summary' and r=='user' and s['route']=='await_consent' and t=='investigate':
+                s.update(route='endpoint_import',next_step='已同意，请工程师导入该请求的终端策略摘要。')
+            elif a=='cancel' and r in ('tech','user') and t=='investigate':
+                s.update(state='paused',next_step='已暂停。请工程师复核调查信息后再继续。')
+            else:
+                check(False,403)
+        elif a=='consent' and t=='consent' and r=='user':
             s.update(state='collect',ticket=secrets.token_hex(24),deadline=time.time()+300)
         elif a=='cancel' and t in ('collect','approval','approved','consent','confirm') and r=='user':s['state']='paused'
         elif a=='takeover' and r=='tech' and t in ('approval','collect','consent','approved','paused'):s['state']='human'

@@ -1,0 +1,675 @@
+{
+  "version": "0.2",
+  "descriptions": [
+    {
+      "input": "OA 打不开。",
+      "before": {
+        "restricted": false
+      },
+      "route": "clarify",
+      "next_step": "请补充本次请求的具体响应码或超时现象，区分不同请求。",
+      "hypotheses": [
+        "请求链路",
+        "访问策略"
+      ],
+      "model_input": {
+        "terms": [],
+        "facts": {
+          "service": "OA",
+          "symptom": "unspecified",
+          "scope": "待确认",
+          "browsers": [],
+          "proxy_change": false,
+          "checks_ineffective": false
+        },
+        "completed": [],
+        "unverified_hint": [],
+        "evidence": []
+      }
+    },
+    {
+      "input": "只有 OA 打不开，Chrome 和 Edge 都返回 HTTP 403。同事正常，其他系统可用。已清缓存和重启，均无效。",
+      "before": {
+        "restricted": false
+      },
+      "route": "identify",
+      "next_step": "补充用户代号和本次请求编号，再关联 OA 与网关记录。",
+      "hypotheses": [
+        "OA 角色权限",
+        "网关访问策略",
+        "终端策略"
+      ],
+      "model_input": {
+        "terms": [],
+        "facts": {
+          "service": "OA",
+          "symptom": "403",
+          "scope": "疑似单人",
+          "browsers": [
+            "Chrome",
+            "Edge"
+          ],
+          "proxy_change": false,
+          "checks_ineffective": true
+        },
+        "completed": [
+          "缓存",
+          "重启"
+        ],
+        "unverified_hint": [],
+        "evidence": []
+      }
+    },
+    {
+      "input": "只有 OA 打不开，Chrome 和 Edge 都返回 HTTP 403。同事正常，其他系统可用。已清缓存和重启，均无效。怀疑账号权限。",
+      "before": {
+        "restricted": false
+      },
+      "route": "identify",
+      "next_step": "补充用户代号和本次请求编号，再关联 OA 与网关记录。",
+      "hypotheses": [
+        "OA 角色权限",
+        "网关访问策略",
+        "终端策略"
+      ],
+      "model_input": {
+        "terms": [
+          "权限"
+        ],
+        "facts": {
+          "service": "OA",
+          "symptom": "403",
+          "scope": "疑似单人",
+          "browsers": [
+            "Chrome",
+            "Edge"
+          ],
+          "proxy_change": false,
+          "checks_ineffective": true
+        },
+        "completed": [
+          "缓存",
+          "重启"
+        ],
+        "unverified_hint": [
+          "账号",
+          "权限"
+        ],
+        "evidence": []
+      }
+    },
+    {
+      "input": "只有 OA 打不开，Chrome 和 Edge 都返回 HTTP 403。同事正常，其他系统可用。已清缓存和重启，均无效。怀疑终端 DLP。",
+      "before": {
+        "restricted": false
+      },
+      "route": "identify",
+      "next_step": "补充用户代号和本次请求编号，再关联 OA 与网关记录。",
+      "hypotheses": [
+        "终端策略",
+        "OA 角色权限",
+        "网关访问策略"
+      ],
+      "model_input": {
+        "terms": [],
+        "facts": {
+          "service": "OA",
+          "symptom": "403",
+          "scope": "疑似单人",
+          "browsers": [
+            "Chrome",
+            "Edge"
+          ],
+          "proxy_change": false,
+          "checks_ineffective": true
+        },
+        "completed": [
+          "缓存",
+          "重启"
+        ],
+        "unverified_hint": [
+          "DLP",
+          "终端"
+        ],
+        "evidence": []
+      }
+    },
+    {
+      "input": "只有 OA 打不开，Chrome 和 Edge 都访问超时，未收到 HTTP 响应。其他同事也一样。最近代理配置发生变更。",
+      "before": {
+        "restricted": false
+      },
+      "route": "shared",
+      "next_step": "优先核查代理变更时间和公共服务可用性。",
+      "hypotheses": [
+        "公共代理变更",
+        "OA 可用性"
+      ],
+      "model_input": {
+        "terms": [],
+        "facts": {
+          "service": "OA",
+          "symptom": "timeout",
+          "scope": "多人",
+          "browsers": [
+            "Chrome",
+            "Edge"
+          ],
+          "proxy_change": true,
+          "checks_ineffective": false
+        },
+        "completed": [],
+        "unverified_hint": [],
+        "evidence": []
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "case": "T01",
+      "swapped": false,
+      "hint": "账号权限",
+      "first": "gateway",
+      "result": "gateway",
+      "refs": [
+        1,
+        2
+      ],
+      "events": [
+        {
+          "id": 1,
+          "source": "gateway",
+          "status": "MATCH",
+          "reasons": [
+            "RULE_BLOCK"
+          ]
+        },
+        {
+          "id": 2,
+          "source": "oa",
+          "status": "NO_MATCH",
+          "reasons": []
+        }
+      ],
+      "excluded": 2,
+      "matches": true
+    },
+    {
+      "case": "T02",
+      "swapped": false,
+      "hint": "终端策略",
+      "first": "role",
+      "result": "role",
+      "refs": [
+        1,
+        2
+      ],
+      "events": [
+        {
+          "id": 1,
+          "source": "gateway",
+          "status": "MATCH",
+          "reasons": [
+            "FORWARD"
+          ]
+        },
+        {
+          "id": 2,
+          "source": "oa",
+          "status": "MATCH",
+          "reasons": [
+            "ROLE_REQUIRED"
+          ]
+        }
+      ],
+      "excluded": 2,
+      "matches": true
+    },
+    {
+      "case": "T03",
+      "swapped": false,
+      "hint": "账号权限",
+      "first": "ask_endpoint",
+      "result": "local",
+      "refs": [
+        1,
+        2,
+        3
+      ],
+      "events": [
+        {
+          "id": 1,
+          "source": "gateway",
+          "status": "NO_MATCH",
+          "reasons": []
+        },
+        {
+          "id": 2,
+          "source": "oa",
+          "status": "NO_MATCH",
+          "reasons": []
+        },
+        {
+          "id": 3,
+          "source": "endpoint",
+          "status": "MATCH",
+          "reasons": [
+            "LOCAL_POLICY_DENY"
+          ]
+        }
+      ],
+      "excluded": 2,
+      "matches": true
+    },
+    {
+      "case": "T04",
+      "swapped": false,
+      "hint": "终端策略",
+      "first": "ask_endpoint",
+      "result": "local",
+      "refs": [
+        1,
+        2,
+        3
+      ],
+      "events": [
+        {
+          "id": 1,
+          "source": "gateway",
+          "status": "NO_MATCH",
+          "reasons": []
+        },
+        {
+          "id": 2,
+          "source": "oa",
+          "status": "NO_MATCH",
+          "reasons": []
+        },
+        {
+          "id": 3,
+          "source": "endpoint",
+          "status": "MATCH",
+          "reasons": [
+            "LOCAL_POLICY_DENY"
+          ]
+        }
+      ],
+      "excluded": 2,
+      "matches": true
+    },
+    {
+      "case": "T05",
+      "swapped": false,
+      "hint": "账号权限",
+      "first": "conflict",
+      "result": "conflict",
+      "refs": [
+        1,
+        2
+      ],
+      "events": [
+        {
+          "id": 1,
+          "source": "gateway",
+          "status": "MATCH",
+          "reasons": [
+            "RULE_BLOCK"
+          ]
+        },
+        {
+          "id": 2,
+          "source": "oa",
+          "status": "MATCH",
+          "reasons": [
+            "ROLE_REQUIRED"
+          ]
+        }
+      ],
+      "excluded": 2,
+      "matches": true
+    },
+    {
+      "case": "T06",
+      "swapped": false,
+      "hint": "终端策略",
+      "first": "gateway",
+      "result": "gateway",
+      "refs": [
+        1,
+        2
+      ],
+      "events": [
+        {
+          "id": 1,
+          "source": "gateway",
+          "status": "MATCH",
+          "reasons": [
+            "RULE_BLOCK"
+          ]
+        },
+        {
+          "id": 2,
+          "source": "oa",
+          "status": "NO_MATCH",
+          "reasons": []
+        }
+      ],
+      "excluded": 2,
+      "matches": true
+    },
+    {
+      "case": "T07",
+      "swapped": false,
+      "hint": "账号权限",
+      "first": "role",
+      "result": "role",
+      "refs": [
+        1,
+        2
+      ],
+      "events": [
+        {
+          "id": 1,
+          "source": "gateway",
+          "status": "MATCH",
+          "reasons": [
+            "FORWARD"
+          ]
+        },
+        {
+          "id": 2,
+          "source": "oa",
+          "status": "MATCH",
+          "reasons": [
+            "ROLE_REQUIRED"
+          ]
+        }
+      ],
+      "excluded": 2,
+      "matches": true
+    },
+    {
+      "case": "T08",
+      "swapped": false,
+      "hint": "终端策略",
+      "first": "unavailable",
+      "result": "unavailable",
+      "refs": [
+        1,
+        2
+      ],
+      "events": [
+        {
+          "id": 1,
+          "source": "gateway",
+          "status": "MATCH",
+          "reasons": [
+            "FORWARD"
+          ]
+        },
+        {
+          "id": 2,
+          "source": "oa",
+          "status": "ACCESS_DENIED",
+          "reasons": []
+        }
+      ],
+      "excluded": 1,
+      "matches": true
+    },
+    {
+      "case": "T01",
+      "swapped": true,
+      "hint": "终端策略",
+      "first": "gateway",
+      "result": "gateway",
+      "refs": [
+        1,
+        2
+      ],
+      "events": [
+        {
+          "id": 1,
+          "source": "gateway",
+          "status": "MATCH",
+          "reasons": [
+            "RULE_BLOCK"
+          ]
+        },
+        {
+          "id": 2,
+          "source": "oa",
+          "status": "NO_MATCH",
+          "reasons": []
+        }
+      ],
+      "excluded": 2,
+      "matches": true
+    },
+    {
+      "case": "T02",
+      "swapped": true,
+      "hint": "账号权限",
+      "first": "role",
+      "result": "role",
+      "refs": [
+        1,
+        2
+      ],
+      "events": [
+        {
+          "id": 1,
+          "source": "gateway",
+          "status": "MATCH",
+          "reasons": [
+            "FORWARD"
+          ]
+        },
+        {
+          "id": 2,
+          "source": "oa",
+          "status": "MATCH",
+          "reasons": [
+            "ROLE_REQUIRED"
+          ]
+        }
+      ],
+      "excluded": 2,
+      "matches": true
+    },
+    {
+      "case": "T03",
+      "swapped": true,
+      "hint": "终端策略",
+      "first": "ask_endpoint",
+      "result": "local",
+      "refs": [
+        1,
+        2,
+        3
+      ],
+      "events": [
+        {
+          "id": 1,
+          "source": "gateway",
+          "status": "NO_MATCH",
+          "reasons": []
+        },
+        {
+          "id": 2,
+          "source": "oa",
+          "status": "NO_MATCH",
+          "reasons": []
+        },
+        {
+          "id": 3,
+          "source": "endpoint",
+          "status": "MATCH",
+          "reasons": [
+            "LOCAL_POLICY_DENY"
+          ]
+        }
+      ],
+      "excluded": 2,
+      "matches": true
+    },
+    {
+      "case": "T04",
+      "swapped": true,
+      "hint": "账号权限",
+      "first": "ask_endpoint",
+      "result": "local",
+      "refs": [
+        1,
+        2,
+        3
+      ],
+      "events": [
+        {
+          "id": 1,
+          "source": "gateway",
+          "status": "NO_MATCH",
+          "reasons": []
+        },
+        {
+          "id": 2,
+          "source": "oa",
+          "status": "NO_MATCH",
+          "reasons": []
+        },
+        {
+          "id": 3,
+          "source": "endpoint",
+          "status": "MATCH",
+          "reasons": [
+            "LOCAL_POLICY_DENY"
+          ]
+        }
+      ],
+      "excluded": 2,
+      "matches": true
+    },
+    {
+      "case": "T05",
+      "swapped": true,
+      "hint": "终端策略",
+      "first": "conflict",
+      "result": "conflict",
+      "refs": [
+        1,
+        2
+      ],
+      "events": [
+        {
+          "id": 1,
+          "source": "gateway",
+          "status": "MATCH",
+          "reasons": [
+            "RULE_BLOCK"
+          ]
+        },
+        {
+          "id": 2,
+          "source": "oa",
+          "status": "MATCH",
+          "reasons": [
+            "ROLE_REQUIRED"
+          ]
+        }
+      ],
+      "excluded": 2,
+      "matches": true
+    },
+    {
+      "case": "T06",
+      "swapped": true,
+      "hint": "账号权限",
+      "first": "gateway",
+      "result": "gateway",
+      "refs": [
+        1,
+        2
+      ],
+      "events": [
+        {
+          "id": 1,
+          "source": "gateway",
+          "status": "MATCH",
+          "reasons": [
+            "RULE_BLOCK"
+          ]
+        },
+        {
+          "id": 2,
+          "source": "oa",
+          "status": "NO_MATCH",
+          "reasons": []
+        }
+      ],
+      "excluded": 2,
+      "matches": true
+    },
+    {
+      "case": "T07",
+      "swapped": true,
+      "hint": "终端策略",
+      "first": "role",
+      "result": "role",
+      "refs": [
+        1,
+        2
+      ],
+      "events": [
+        {
+          "id": 1,
+          "source": "gateway",
+          "status": "MATCH",
+          "reasons": [
+            "FORWARD"
+          ]
+        },
+        {
+          "id": 2,
+          "source": "oa",
+          "status": "MATCH",
+          "reasons": [
+            "ROLE_REQUIRED"
+          ]
+        }
+      ],
+      "excluded": 2,
+      "matches": true
+    },
+    {
+      "case": "T08",
+      "swapped": true,
+      "hint": "账号权限",
+      "first": "unavailable",
+      "result": "unavailable",
+      "refs": [
+        1,
+        2
+      ],
+      "events": [
+        {
+          "id": 1,
+          "source": "gateway",
+          "status": "MATCH",
+          "reasons": [
+            "FORWARD"
+          ]
+        },
+        {
+          "id": 2,
+          "source": "oa",
+          "status": "ACCESS_DENIED",
+          "reasons": []
+        }
+      ],
+      "excluded": 1,
+      "matches": true
+    }
+  ],
+  "total": 16,
+  "matched": 16
+}

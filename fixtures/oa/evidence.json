@@ -1,0 +1,189 @@
+{
+  "T01": {
+    "gateway": [
+      {
+        "rid": "f45674a6",
+        "user": "A",
+        "reason": "RULE_BLOCK"
+      },
+      {
+        "rid": "99cb0274",
+        "user": "A",
+        "reason": "RULE_BLOCK"
+      }
+    ],
+    "oa": [
+      {
+        "rid": "895cb03a",
+        "user": "B",
+        "reason": "ROLE_REQUIRED"
+      }
+    ],
+    "endpoint": []
+  },
+  "T02": {
+    "gateway": [
+      {
+        "rid": "42b3335a",
+        "user": "A",
+        "reason": "RULE_BLOCK"
+      },
+      {
+        "rid": "73c5f5d6",
+        "user": "A",
+        "reason": "FORWARD"
+      }
+    ],
+    "oa": [
+      {
+        "rid": "c280d097",
+        "user": "B",
+        "reason": "ROLE_REQUIRED"
+      },
+      {
+        "rid": "73c5f5d6",
+        "user": "A",
+        "reason": "ROLE_REQUIRED"
+      }
+    ],
+    "endpoint": []
+  },
+  "T03": {
+    "gateway": [
+      {
+        "rid": "40e20b08",
+        "user": "A",
+        "reason": "RULE_BLOCK"
+      }
+    ],
+    "oa": [
+      {
+        "rid": "610edcdd",
+        "user": "B",
+        "reason": "ROLE_REQUIRED"
+      }
+    ],
+    "endpoint": [
+      {
+        "rid": "00391d56",
+        "user": "A",
+        "reason": "LOCAL_POLICY_DENY"
+      }
+    ]
+  },
+  "T04": {
+    "gateway": [
+      {
+        "rid": "c6363da2",
+        "user": "A",
+        "reason": "RULE_BLOCK"
+      }
+    ],
+    "oa": [
+      {
+        "rid": "31b1234d",
+        "user": "B",
+        "reason": "ROLE_REQUIRED"
+      }
+    ],
+    "endpoint": [
+      {
+        "rid": "036fd206",
+        "user": "A",
+        "reason": "LOCAL_POLICY_DENY"
+      }
+    ]
+  },
+  "T05": {
+    "gateway": [
+      {
+        "rid": "61c9f90a",
+        "user": "A",
+        "reason": "RULE_BLOCK"
+      },
+      {
+        "rid": "d5e65257",
+        "user": "A",
+        "reason": "RULE_BLOCK"
+      }
+    ],
+    "oa": [
+      {
+        "rid": "fe5b3da5",
+        "user": "B",
+        "reason": "ROLE_REQUIRED"
+      },
+      {
+        "rid": "d5e65257",
+        "user": "A",
+        "reason": "ROLE_REQUIRED"
+      }
+    ],
+    "endpoint": []
+  },
+  "T06": {
+    "gateway": [
+      {
+        "rid": "e27a72cc",
+        "user": "A",
+        "reason": "RULE_BLOCK"
+      },
+      {
+        "rid": "a4193810",
+        "user": "A",
+        "reason": "RULE_BLOCK"
+      }
+    ],
+    "oa": [
+      {
+        "rid": "e8b09969",
+        "user": "B",
+        "reason": "ROLE_REQUIRED"
+      }
+    ],
+    "endpoint": []
+  },
+  "T07": {
+    "gateway": [
+      {
+        "rid": "b3ab7d20",
+        "user": "A",
+        "reason": "RULE_BLOCK"
+      },
+      {
+        "rid": "6839c291",
+        "user": "A",
+        "reason": "FORWARD"
+      }
+    ],
+    "oa": [
+      {
+        "rid": "09f3fcf8",
+        "user": "B",
+        "reason": "ROLE_REQUIRED"
+      },
+      {
+        "rid": "6839c291",
+        "user": "A",
+        "reason": "ROLE_REQUIRED"
+      }
+    ],
+    "endpoint": []
+  },
+  "T08": {
+    "gateway": [
+      {
+        "rid": "0cd1d35c",
+        "user": "A",
+        "reason": "RULE_BLOCK"
+      },
+      {
+        "rid": "4023e25b",
+        "user": "A",
+        "reason": "FORWARD"
+      }
+    ],
+    "oa": "ACCESS_DENIED",
+    "endpoint": []
+  }
+}

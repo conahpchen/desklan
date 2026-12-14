@@ -1,0 +1,118 @@
+{
+  "engineer_create": 403,
+  "add_context": 422,
+  "cases": [
+    {
+      "input": "OA 打不开。",
+      "hits": [],
+      "mode": {
+        "mode": "规则模式"
+      },
+      "hypotheses": [
+        "终端配置偏差",
+        "后台配置偏差",
+        "应用或策略问题"
+      ],
+      "task": {
+        "restricted": false
+      },
+      "source": "DeskLab localhost",
+      "final": "human",
+      "finding": "测试请求正常，无法据此认定原问题已解决",
+      "would_send_if_model_enabled": {
+        "terms": [],
+        "evidence": []
+      }
+    },
+    {
+      "input": "只有 OA 打不开，Chrome 和 Edge 都返回 HTTP 403。同事正常，其他系统可用。已清缓存和重启，均无效。",
+      "hits": [],
+      "mode": {
+        "mode": "规则模式"
+      },
+      "hypotheses": [
+        "终端配置偏差",
+        "后台配置偏差",
+        "应用或策略问题"
+      ],
+      "task": {
+        "restricted": false
+      },
+      "source": "DeskLab localhost",
+      "final": "human",
+      "finding": "测试请求正常，无法据此认定原问题已解决",
+      "would_send_if_model_enabled": {
+        "terms": [],
+        "evidence": []
+      }
+    },
+    {
+      "input": "只有 OA 打不开，Chrome 和 Edge 都返回 HTTP 403。同事正常，其他系统可用。已清缓存和重启，均无效。怀疑账号权限。",
+      "hits": [],
+      "mode": {
+        "mode": "规则模式"
+      },
+      "hypotheses": [
+        "终端配置偏差",
+        "后台配置偏差",
+        "应用或策略问题"
+      ],
+      "task": {
+        "restricted": false
+      },
+      "source": "DeskLab localhost",
+      "final": "human",
+      "finding": "测试请求正常，无法据此认定原问题已解决",
+      "would_send_if_model_enabled": {
+        "terms": [
+          "权限"
+        ],
+        "evidence": []
+      }
+    },
+    {
+      "input": "只有 OA 打不开，Chrome 和 Edge 都返回 HTTP 403。同事正常，其他系统可用。已清缓存和重启，均无效。怀疑终端 DLP。",
+      "hits": [],
+      "mode": {
+        "mode": "规则模式"
+      },
+      "hypotheses": [
+        "终端配置偏差",
+        "后台配置偏差",
+        "应用或策略问题"
+      ],
+      "task": {
+        "restricted": false
+      },
+      "source": "DeskLab localhost",
+      "final": "human",
+      "finding": "测试请求正常，无法据此认定原问题已解决",
+      "would_send_if_model_enabled": {
+        "terms": [],
+        "evidence": []
+      }
+    },
+    {
+      "input": "只有 OA 打不开，Chrome 和 Edge 都访问超时，未收到 HTTP 响应。其他同事也一样。最近代理配置发生变更。",
+      "hits": [],
+      "mode": {
+        "mode": "规则模式"
+      },
+      "hypotheses": [
+        "终端配置偏差",
+        "后台配置偏差",
+        "应用或策略问题"
+      ],
+      "task": {
+        "restricted": false
+      },
+      "source": "DeskLab localhost",
+      "final": "human",
+      "finding": "测试请求正常，无法据此认定原问题已解决",
+      "would_send_if_model_enabled": {
+        "terms": [],
+        "evidence": []
+      }
+    }
+  ]
+}
