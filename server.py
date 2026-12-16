@@ -1,3 +1,4 @@
+import connectors
 import probes,triage,catalog
 import json,sqlite3,secrets,time,platform,re
 from contextlib import closing
@@ -7,7 +8,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel,Field,ConfigDict
 from typing import Literal
 import lab,policy,reasoning
-app=FastAPI(title='Desk Lab',version='0.4')
+app=FastAPI(title='Desk Lab',version='0.5')
 def db():
     c=sqlite3.connect(lab.root/'desk.db')
     c.executescript('CREATE TABLE IF NOT EXISTS sessions(id INTEGER PRIMARY KEY,body TEXT); CREATE TABLE IF NOT EXISTS trail(seq INTEGER PRIMARY KEY,sid INTEGER,ts REAL,role TEXT,action TEXT,state TEXT);')
@@ -96,7 +97,7 @@ def create(d:Report,r=Depends(auth)):
                 triage.start(s)
             s['advice']=reasoning.advisory(s)
         save(c,s,r,'report')
-        return public(s)
+    return automatic(s,r)
 @app.post('/sessions/{i}/context')
 def revise_context(i:int,d:triage.Amend,r=Depends(auth)):
     check(r=='tech',403)
@@ -108,7 +109,7 @@ def revise_context(i:int,d:triage.Amend,r=Depends(auth)):
         triage.start(s)
         s['advice']=reasoning.advisory(s)
         save(c,s,r,'revise_context')
-        return public(s)
+    return automatic(s,r)
 
 
 @app.post('/sessions/{i}/observations')
@@ -301,6 +302,7 @@ def configuration(r=Depends(auth)):
     check(r in ('tech','review','endpoint','backend'),403)
     with closing(db()) as c:
         data=catalog.read(c)
+        if r in ('backend','tech','review'):data['links']=connectors.read(c)
         if r in ('endpoint','backend'):
             data['articles']=data['templates']=[]
         else:
@@ -311,3 +313,38 @@ def configuration(r=Depends(auth)):
 def configure(d:catalog.Change,r=Depends(auth)):
     with lab.lock,closing(db()) as c:
         return {'rev':catalog.update(c,d,r)['rev']}
+
+@app.post('/connectors')
+def configure_link(d:connectors.Change,r=Depends(auth)):
+    check(r=='backend',403)
+    with closing(db()) as c:return connectors.update(c,d)
+
+def automatic(s,r):
+    if r!='tech' or s.get('route')!='backend':return public(s)
+    with closing(db()) as c:
+        links=connectors.read(c)
+        if not all(t['enabled'] for t in links.values()) or not catalog.read(c)['tools']['gateway']['enabled']:
+            return public(s)
+        sources={}
+        errors={}
+        for k,t in links.items():
+            try:src,msg=connectors.fetch(k,t,s['context'])
+            except HTTPException:src,msg=None,'授权地址已改变'
+            if not src:errors[k]=msg
+            sources[k]=src
+        with lab.lock:
+            c.execute('BEGIN IMMEDIATE')
+            live=get(c,s['id'])
+            if (live['rev']!=s['rev'] or connectors.read(c)!=links
+                or not catalog.read(c)['tools']['gateway']['enabled']):return public(live)
+            try:
+                batch=triage.Import(rev=s['rev'],**sources)
+            except ValueError:
+                s['next_step']='管理端查询未完成，请核对连接或手工导入。'+str(errors or '响应类型不符')
+                save(c,s,r,'connector_failed')
+            else:
+                triage.assess(s,batch)
+                for e in s['evidence'][s['phase_start']:]:
+                    e.update(origin='connector',connector_rev=links[e['source']]['rev'])
+                save(c,s,r,'connector_query')
+            return public(s)

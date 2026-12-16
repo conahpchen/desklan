@@ -2,9 +2,10 @@
 const $=id=>document.getElementById(id),online=!!window.deskDemo
 const states={consent:'待用户同意',collect:'等待助手复现',human:'人工核查',approval:'待审批',approved:'已授权',reconcile:'待对账',confirm:'待确认恢复',review:'案例审核',paused:'暂停',closed:'已归档',investigate:'调查中'}
 const roles={tech:'工程师',backend:'后台管理员',endpoint:'终端管理员',review:'知识审核员',execute:'执行员',user:'报修用户',agent:'终端助手',local:'本地工作区'}
-const actions={report:'创建工单',consent:'同意采集',upload:'上传证据',probe:'软件探测',approve:'批准',deny:'拒绝',execute:'执行变更',consume:'使用授权',resolved:'确认恢复',retry:'重新调查',takeover:'人工接管',publish:'审核通过',reject:'退回',cancel:'暂停',rollback:'申请回滚',request_endpoint:'申请终端摘要',allow_summary:'同意导入摘要',revise_context:'修订调查信息',backend_records:'导入后台证据',endpoint_records:'导入终端证据',declined:'拒绝采集',note:'添加记录',finish:'本地归档',resume:'恢复调查'}
+const actions={connector_query:'管理端自动查询',connector_failed:'管理端查询失败',report:'创建工单',consent:'同意采集',upload:'上传证据',probe:'软件探测',approve:'批准',deny:'拒绝',execute:'执行变更',consume:'使用授权',resolved:'确认恢复',retry:'重新调查',takeover:'人工接管',publish:'审核通过',reject:'退回',cancel:'暂停',rollback:'申请回滚',request_endpoint:'申请终端摘要',allow_summary:'同意导入摘要',revise_context:'修订调查信息',backend_records:'导入后台证据',endpoint_records:'导入终端证据',declined:'拒绝采集',note:'添加记录',finish:'本地归档',resume:'恢复调查'}
 const groups={active:'进行中',manual:'人工核查',pending:'待审批',done:'已归档'}
 const paths={
+ links:'M8 4v6H4V4z M20 14v6h-4v-6z M6 10v7h10M8 7h10v7',
  knowledge:'M4 3h16v18H4z M8 8h8m-8 4h8m-8 4h5',templates:'M4 4h16v16H4z M4 9h16M10 9v11',tools:'M3 6h18M3 17h18M8 3v6M16 14v6',
  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  tickets:'M4 4h16v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6z M13 4v3m0 4v2m0 4v3',
@@ -32,10 +33,45 @@ const empty=v=>'<p class="empty">'+esc(v)+'</p>'
 const head=(t,x='')=>'<div class="line"><h2>'+esc(t)+'</h2>'+x+'</div>'
 const panel=(title,html,op='')=>'<section class="panel">'+head(title,op)+html+'</section>'
 const def=(k,v)=>'<dt>'+esc(k)+'</dt><dd>'+esc(v||'—')+'</dd>'
-const pages={home:'工作概览',tickets:'故障工单',approvals:'维修审批',knowledge:'知识库',book:'案例库',audit:'审计日志',tools:'工具配置中心',templates:'调查模板'}
+const pages={home:'工作概览',tickets:'故障工单',approvals:'维修审批',knowledge:'知识库',book:'案例库',audit:'审计日志',tools:'工具配置中心',links:'管理端连接器',templates:'调查模板'}
 let config=null
 const configNames={article:'新建知识',template:'新建模板',publish:'审核发布',retire:'停用',toggle:'切换状态',limit:'修改时限'}
 const canConfig=k=>k==='tools'?['local','tech','review','endpoint','backend'].includes(role):mayAudit()
+const linkNames={gateway:'访问网关',oa:'OA 管理端'}
+function localLinks(){
+ return JSON.parse(localStorage.getItem('desk-links-v1')||'null')||Object.fromEntries(Object.keys(linkNames).map(k=>[k,{rev:0,url:'',auth:'Bearer',timeout:3,status:'未配置',enabled:false}]))
+}
+function linkCenter(){
+ const admin=online||role==='backend'
+ const links=config.links
+ const ready=Object.values(links).every(t=>t.enabled)&&config.tools.gateway.enabled
+ const cards=Object.entries(links).map(([k,t])=>{
+ const prefix='DESK_'+k.toUpperCase()
+ const ops=admin?btn('配置','link:'+k+':save','primary')+(t.url?btn(online?'检查格式':'测试连接','link:'+k+':test'):'')+(t.enabled?btn('停用','link:'+k+':disable'):['测试通过','格式有效'].includes(t.status)?btn('启用','link:'+k+':enable'):''):'仅后台管理员可配置'
+ return panel(linkNames[k],'<div class="pad stack"><div class="callout">'+(t.enabled?(online?'演练已启用':'已启用'):'未启用')+' · '+esc(t.status)+'</div><dl>'+def('接口地址',t.url)+def('认证方式',t.auth)+def('凭据引用',prefix+'_TOKEN')+def('超时',t.timeout+' 秒')+def('上次检查',t.tested?stamp(t.tested):'未检查')+def('修订号','v'+t.rev)+'</dl><div class="actions">'+ops+'</div></div>')
+ }).join('')
+ $('main').innerHTML='<div class="heading"><div><h1>管理端连接器</h1><p>配置 OA 与网关的只读 API，按用户代号和请求编号关联证据。</p></div></div><div class="stack">'+(online?'<p class="callout">浏览器演练 · 仅保存示例域名并检查格式，不联网。请勿输入真实地址或密钥。</p>':'')+'<div class="catalog">'+cards+'</div>'+panel('自动查询条件','<div class="pad stack"><h3>'+(ready?(online?'演练配置齐全':'已就绪'):'待配置')+'</h3><p>两个连接器均已启用，且工具配置中心的 OA 与网关证据导入已开启。工程师新建或补充单用户 OA 403 工单时，需提供用户代号和请求编号。命中直接解答的工单跳过查询。</p><p class="muted">只读查询不会修改权限或安全策略。连接失败时可手工导入证据。</p></div>')+'</div>'
+}
+function linkDialog(k,op){
+ const t=config.links[k],prefix='DESK_'+k.toUpperCase()
+ const title={save:'配置',test:online?'检查格式':'测试连接',enable:'启用',disable:'停用'}[op]
+ const body=op==='save'?'<div class="stack"><p class="muted">'+(online?'仅限 .example 演练域名。':'地址须与服务端 '+prefix+'_URL 完全一致。密钥从 '+prefix+'_TOKEN 读取。')+' 保存后需重新测试和启用。</p>'+field('url','API 基础地址',t.url||(online?'https://'+k+'.example/api':''),false,true,250)+'<label>认证方式<select name="auth"><option>Bearer</option><option '+(t.auth==='X-API-Key'?'selected':'')+'>X-API-Key</option></select></label><label>超时秒数<input type="number" name="timeout" min="1" max="5" required value="'+t.timeout+'"></label><small>仅允许 GET /health 和 GET /events</small></div>':'<p>'+esc(t.url)+' · 只读</p>'
+ dialog(title+' · '+linkNames[k],body,'确认',async d=>{
+  if(op==='save'){d.timeout=Number(d.timeout);d.url=d.url.trim()}
+  if(online){
+   const all=localLinks(),x=all[k]
+   if(x.rev!==t.rev)throw Error('配置已变更，请刷新')
+   if(op==='save'){
+    if(!/^https:\/\/[a-z0-9-]+\.example(\/[\w-]+)*$/.test(d.url))throw Error('请使用 https://oa.example/api 形式的示例地址')
+    Object.assign(x,d,{enabled:false,status:'待检查',tested:0})
+   }else if(op==='test')Object.assign(x,{status:'格式有效',tested:Date.now()/1000})
+   else x.enabled=op==='enable'
+   x.rev++;localStorage.setItem('desk-links-v1',JSON.stringify(all))
+  }else await api('/connectors',{...d,rev:t.rev,op,kind:k})
+  await sync()
+ })
+}
+
 function center(){
  const tools=view==='tools',article=view==='knowledge',kind=article?'article':'template'
  const edit=role==='local'||role==='tech'
@@ -103,7 +139,7 @@ async function sync(force=true){
  const ticket=++version
  try{
   let data
-  if(online){data=window.deskDemo.read();data.config=window.deskDemo.catalog()}
+  if(online){data=window.deskDemo.read();data.config=window.deskDemo.catalog();data.config.links=localLinks()}
   else{
    if(!key)return
    const me=role|| (await api('/me')).role
@@ -126,16 +162,17 @@ function go(name,groupName=''){
  view=name;selected=null;tab=0;page=0;query='';filter=groupName;render()
 }
 function render(){
- $('nav').innerHTML=Object.entries(pages).filter(([k])=>['tools','knowledge','templates'].includes(k)?canConfig(k):k!=='audit'||mayAudit()).map(([k,v],i)=>
+ $('nav').innerHTML=Object.entries(pages).filter(([k])=>k==='links'?['local','backend','tech','review'].includes(role):['tools','knowledge','templates'].includes(k)?canConfig(k):k!=='audit'||mayAudit()).map(([k,v],i)=>
  (i===0?'<small>工作空间</small>':k==='tools'?'<small>平台配置</small>':i===3?'<small>知识与记录</small>':'')+
  '<button type="button" data-op="go:'+k+'" class="'+(k===view?'active':'')+'" '+(!role?'disabled':'')+'>'+ic(k)+v+(k==='approvals'?'<i>'+items.filter(x=>x.state==='approval').length+'</i>':'')+'</button>').join('')
- $('sidefoot').innerHTML=btn('使用说明','help','','help')+(role&&!online?btn('退出登录','logout','','logout'):'')+'<p>DeskLab　v0.4<br>'+(online?'浏览器本地存储':'本机隔离实验')+'</p>'
+ $('sidefoot').innerHTML=btn('使用说明','help','','help')+(role&&!online?btn('退出登录','logout','','logout'):'')+'<p>DeskLab　v0.5<br>'+(online?'浏览器本地存储':'本机隔离实验')+'</p>'
  $('crumb').innerHTML='<span>IT 排障控制台　 / </span><strong>'+esc(role?pages[view]:'登录')+'</strong>'
  $('tools').innerHTML=role?'<small class="stamp">'+(online?'本地演练 · 不连接设备':'上次同步 '+new Date(lastSync).toLocaleTimeString('zh-CN'))+'</small><button class="icon" title="刷新" aria-label="刷新" data-op="refresh">'+ic('refresh')+'</button><button class="identity" data-op="'+(online?'help':'logout')+'"><span class="avatar">'+roles[role][0]+'</span>'+roles[role]+'</button>':''
  if(!role){
   $('main').innerHTML='<form id="login" class="panel pad"><h1>登录排障控制台</h1><p class="muted">仅限本机隔离实验。使用 python lab.py keys 获取角色密钥。工程师请选择 tech 对应的值。</p><label>角色密钥<input type="password" id="key" required autocomplete="off"></label><button class="primary">载入会话</button></form>'
   $('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();sync()};return
  }
+ if(view==='links')return linkCenter()
  if(['tools','knowledge','templates'].includes(view))return center()
  if(current()){renderDetail(current());return}
  const sub={home:online?'查看隔离测试记录，管理本地演练工单。':'查看当前工单、待处理项与最近操作。',tickets:'按工单号、现象、应用或证据查找调查记录。',approvals:'核对目标、配置差异、审批与复测结果。',book:'已归档的案例和已审核的维修经验。',audit:online?'查看样本事件与本地操作记录。':'显示最近 300 条已记录的操作。'}
@@ -292,6 +329,7 @@ function exportData(){
 }
 function handle(op){
  const [name,v]=op.split(':'),s=current()
+ if(name==='link')return linkDialog(v,op.split(':')[2])
  if(name==='cfg')return configure(v,op.split(':')[2])
  if(name==='use')return form(config.templates.find(x=>x.id===v),true)
  if(name==='close')return $('modal').close()

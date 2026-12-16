@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Desk Lab",
-    "version": "0.4"
+    "version": "0.5"
   },
   "paths": {
     "/": {
@@ -568,7 +568,55 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Change"
+                "$ref": "#/components/schemas/catalog__Change"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/connectors": {
+      "post": {
+        "summary": "Configure Link",
+        "operationId": "configure_link_connectors_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/connectors__Change"
               }
             }
           }
@@ -700,57 +748,6 @@
           "confirmed"
         ],
         "title": "Batch"
-      },
-      "Change": {
-        "properties": {
-          "rev": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Rev"
-          },
-          "op": {
-            "type": "string",
-            "enum": [
-              "article",
-              "template",
-              "publish",
-              "retire",
-              "toggle",
-              "limit"
-            ],
-            "title": "Op"
-          },
-          "target": {
-            "type": "string",
-            "maxLength": 50,
-            "title": "Target",
-            "default": ""
-          },
-          "record": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Record"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "ttl": {
-            "type": "integer",
-            "maximum": 300.0,
-            "minimum": 60.0,
-            "title": "Ttl",
-            "default": 300
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "rev",
-          "op"
-        ],
-        "title": "Change"
       },
       "Config": {
         "properties": {
@@ -1280,6 +1277,114 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "catalog__Change": {
+        "properties": {
+          "rev": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rev"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "article",
+              "template",
+              "publish",
+              "retire",
+              "toggle",
+              "limit"
+            ],
+            "title": "Op"
+          },
+          "target": {
+            "type": "string",
+            "maxLength": 50,
+            "title": "Target",
+            "default": ""
+          },
+          "record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Record"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ttl": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 60.0,
+            "title": "Ttl",
+            "default": 300
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rev",
+          "op"
+        ],
+        "title": "Change"
+      },
+      "connectors__Change": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "gateway",
+              "oa"
+            ],
+            "title": "Kind"
+          },
+          "rev": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rev"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "save",
+              "test",
+              "enable",
+              "disable"
+            ],
+            "title": "Op"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 250,
+            "title": "Url",
+            "default": ""
+          },
+          "timeout": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Timeout",
+            "default": 3
+          },
+          "auth": {
+            "type": "string",
+            "enum": [
+              "Bearer",
+              "X-API-Key"
+            ],
+            "title": "Auth",
+            "default": "Bearer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "rev",
+          "op"
+        ],
+        "title": "Change"
       }
     }
   }

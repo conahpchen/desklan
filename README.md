@@ -1,4 +1,4 @@
-# 拾证 · DeskLab 0.4
+# 拾证 · DeskLab 0.5
 这是单机隔离验证版。仅供一名测试人员在一次性虚拟机上扮演多个角色，不能用于生产、真实员工数据、远程接入或局域网共享。默认不访问外网。测试应用只有一种受控配置 channel。它从真实文件读取配置，通过回环 HTTP 处理请求，故障与修复都会改变返回值。没有内置成功日志。
 
 ## 工程师调查与 OA 实验
@@ -55,3 +55,17 @@ run.py 启动回环服务，server.py 管理会话和 SQLite，policy.py 校验�
 - tech 在调查模板创建清单，点用模板建单，可预填应用和错误信息。追问仅作提示，须手工记录检查结果。停用模板不会改动已有工单。
 - endpoint 配置实验复现、四种受控探针和终端摘要导入。backend 管理 OA 与网关证据导入。tech 和 review 可以查看工具状态。工具注册表由服务端固定，界面无法添加任意命令或打开环境禁用的探针。60 至 300 秒为新采集任务的领取及上传期限，独立于助手本地超时。停用阻止新授权采集、领取及回传或对应证据导入，不中断既有进程，不撤销已有维修授权。
 - GET /catalog 读取配置和修订号，POST /catalog 使用 rev 防止旧版本覆盖。SQLite settings 保留各版本快照，页面显示最近十次配置变更。配置与工单共用实验目录和销毁流程。请仅填合成数据。
+
+## 管理端连接器
+
+只支持授权的隔离测试 API。默认关闭。运行 python -m unittest test_connectors -v 可使用临时回环 HTTP 服务验证完整查询，不需要企业凭据。
+
+1. 部署端分别预设 DESK_GATEWAY_URL 和 DESK_OA_URL，限定两个基础地址，例如 https://gateway.example/api 和 https://oa.example/api 。要求 HTTPS，只有 127.0.0.1 可使用 HTTP。地址不能带尾部斜线。分别通过 DESK_GATEWAY_TOKEN 和 DESK_OA_TOKEN 注入测试用只读密钥，不写入前端或仓库。
+2. backend 登录平台配置 → 管理端连接器。逐个填写与预设一致的地址，选择 Bearer 或 X-API-Key、1 至 5 秒 HTTP 操作超时，保存、测试、启用。修改地址或认证需重新测试。工具配置中心需启用 OA 与网关证据导入。配置修订存入 SQLite links 表。
+3. tech 建单或补充单用户 OA 403 调查信息，填写用户代号 A 与请求编号 test01。进入后台调查时按顺序读取两侧记录。失败时保留人工导入入口。停用不会中止已发送的 HTTP 请求，配置版本改变后丢弃在途结果。仅用户建单不会触发查询。
+
+两侧均需实现以下只读 JSON 协议。普通网页登录地址不能直接使用。厂商接口不兼容时需开发适配层。
+
+- GET /health 返回 {"status":"ok","source":"gateway"} 或 {"status":"ok","source":"oa"}。此检查不保证有事件查询权限。
+- GET /events?user=A&rid=test01 返回 {"status":"OK","events":[{"user":"A","rid":"test01","reason":"FORWARD"}]}。无记录时显式返回空数组。网关允许 FORWARD、RULE_BLOCK，OA 允许 ROLE_REQUIRED。读取失败时遵循 triage.Source 状态定义。禁止重定向，响应不压缩且最多 64 KiB。仅使用合成代号，注意查询参数可能出现在服务端日志中。
+- 查询来源和配置修订号随证据保存。没有远程写操作、网页代登录或生产凭据托管。在线演练站仅支持 .example 域名格式检查，不发送请求。
