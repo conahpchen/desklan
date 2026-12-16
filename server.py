@@ -1,4 +1,4 @@
-import probes,triage
+import probes,triage,catalog
 import json,sqlite3,secrets,time,platform,re
 from contextlib import closing
 from pathlib import Path
@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel,Field,ConfigDict
 from typing import Literal
 import lab,policy,reasoning
-app=FastAPI(title='Desk Lab',version='0.2')
+app=FastAPI(title='Desk Lab',version='0.4')
 def db():
     c=sqlite3.connect(lab.root/'desk.db')
     c.executescript('CREATE TABLE IF NOT EXISTS sessions(id INTEGER PRIMARY KEY,body TEXT); CREATE TABLE IF NOT EXISTS trail(seq INTEGER PRIMARY KEY,sid INTEGER,ts REAL,role TEXT,action TEXT,state TEXT);')
@@ -24,6 +24,8 @@ def get(c,i):
     return json.loads(row[0])
 def save(c,s,r,a):
     s['rev']+=1
+    s['updated_at']=time.time()
+    s.setdefault('created_at',s['updated_at'])
     c.execute('insert or replace into sessions values(?,?)',(s['id'],json.dumps(s)))
     c.execute('insert into trail(sid,ts,role,action,state) values(?,?,?,?,?)',(s['id'],time.time(),r,a,s['state']))
     c.commit()
@@ -31,6 +33,22 @@ def public(s):
     return {k:v for k,v in s.items() if k!='ticket'}
 @app.get('/')
 def index():return FileResponse(Path(__file__).with_name('index.html'))
+@app.get('/console.css', include_in_schema=False)
+def stylesheet():
+    return FileResponse(Path(__file__).with_name('console.css'), media_type='text/css')
+
+
+@app.get('/console.js', include_in_schema=False)
+def javascript():
+    return FileResponse(Path(__file__).with_name('console.js'), media_type='text/javascript')
+
+
+@app.get('/me')
+def identity(r=Depends(auth)):
+    check(r in ['user','tech','endpoint','backend','review','execute'],403)
+    return {'role':r}
+
+
 @app.get('/sessions')
 def listing(r=Depends(auth)):
     check(r in ['user','tech','endpoint','backend','review','execute'],403)
@@ -49,7 +67,7 @@ class Report(triage.Context):
     feature:str=Field(default='',max_length=50)
 seed=dict(product='DeskLab',version='1',os=platform.system(),code='VIEW01',feature='旧视图',risk='低',valid=1893456000,verified=True,source='实验 SOP v1',answer='刷新工作台页面，清空筛选框，再确认是否看到最新会话。')
 def search(c,d):
-    candidates=[seed]
+    candidates=[seed]+[a for a in catalog.read(c)['articles'] if a['status']=='published']
     for b, in c.execute('select body from sessions'):
         item=json.loads(b)
         if item.get('published'):candidates.append(item['case'])
@@ -72,7 +90,7 @@ def create(d:Report,r=Depends(auth)):
         s=dict(**data,id=c.execute('select coalesce(max(id),0)+1 from sessions').fetchone()[0],rev=0,hits=hits,evidence=[],attempts=[],notes=[],state='consent',hypotheses=['终端配置偏差','后台配置偏差','应用或策略问题'])
         s['context']=triage.context(d,r)
         s['signals']=triage.signals(s)
-        if len(exact)==1 and len(hits)==1 and data['description'] in ('旧视图','工作台旧视图'):s.update(state='confirm',answer=exact[0]['answer'])
+        if len(exact)==1 and len(hits)==1 and ((exact[0]==seed and data['description'] in ('旧视图','工作台旧视图')) or (exact[0].get('category')=='维修 SOP' and data['description']==exact[0]['feature'])):s.update(state='confirm',answer=exact[0]['answer'])
         else:
             if s['signals']['service']=='OA' or (r=='tech' and s['product']!='DeskLab' and not probes.enabled(s['product'])):
                 triage.start(s)
@@ -100,6 +118,7 @@ def observations(i:int,d:triage.Import,r=Depends(auth)):
         s=get(c,i)
         check(s['rev']==d.rev and s['state']=='investigate')
         check(s.get('route')==('endpoint_import' if d.endpoint else 'backend'))
+        catalog.require(c,'endpoint' if d.endpoint else 'gateway')
         triage.assess(s,d)
         s['advice']=reasoning.advisory(s)
         save(c,s,r,'endpoint_records' if d.endpoint else 'backend_records')
@@ -125,6 +144,7 @@ def lease(i:int,r=Depends(auth)):
     check(r=='agent',403)
     with closing(db()) as c:
         s=get(c,i)
+        if s['state']=='collect':catalog.require(c,catalog.tool(s))
         return {'ticket':s['ticket'],'restricted':s['code']=='POLICY_DENY'} if s['state']=='collect' and s['deadline']>time.time() else {'state':s['state']}
 def investigate(s,rows,osname):
     status,cfg=lab.call('/settings','read')
@@ -153,6 +173,7 @@ def upload(i:int,b:Batch,r=Depends(auth)):
         rows=b.model_dump()['rows']
         check([x['phase'] for x in rows]==['before']+['during']*(len(rows)-2)+['after'])
         check([x['ms'] for x in rows]==sorted(x['ms'] for x in rows))
+        catalog.require(c,"lab")
         check(not probes.enabled(s["product"]))
         if b.confirmed:investigate(s,rows,b.os)
         else:s['state']='consent'
@@ -212,7 +233,7 @@ def decision(i:int,d:Decision,r=Depends(auth)):
             else:
                 check(False,403)
         elif a=='consent' and t=='consent' and r=='user':
-            s.update(state='collect',ticket=secrets.token_hex(24),deadline=time.time()+300)
+            s.update(state='collect',ticket=secrets.token_hex(24),deadline=time.time()+catalog.require(c,catalog.tool(s)))
         elif a=='cancel' and t in ('collect','approval','approved','consent','confirm') and r=='user':s['state']='paused'
         elif a=='takeover' and r=='tech' and t in ('approval','collect','consent','approved','paused'):s['state']='human'
         elif a=='retry' and ((r=='tech' and t in ('human','paused')) or (r=='user' and t=='confirm')):
@@ -269,6 +290,24 @@ def upload_probe(i:int,b:ProbeBatch,r=Depends(auth)):
         s=get(c,i)
         check(probes.enabled(s['product']) and s['state']=='collect' and s['ticket']==b.ticket and time.time()<s['deadline'])
         check([x.phase for x in b.rows]==['before','during','after'])
+        catalog.require(c,s['product'])
         probes.assess(s,b.model_dump()['rows'])
         save(c,s,r,'probe')
         return {'state':s['state']}
+
+
+@app.get('/catalog')
+def configuration(r=Depends(auth)):
+    check(r in ('tech','review','endpoint','backend'),403)
+    with closing(db()) as c:
+        data=catalog.read(c)
+        if r in ('endpoint','backend'):
+            data['articles']=data['templates']=[]
+        else:
+            data['articles'].append(dict(**seed,id='seed',title='工作台显示旧视图',status='published',category='维修 SOP'))
+        return data
+
+@app.post('/catalog')
+def configure(d:catalog.Change,r=Depends(auth)):
+    with lab.lock,closing(db()) as c:
+        return {'rev':catalog.update(c,d,r)['rev']}

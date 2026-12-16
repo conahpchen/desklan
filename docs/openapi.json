@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Desk Lab",
-    "version": "0.2"
+    "version": "0.4"
   },
   "paths": {
     "/": {
@@ -15,6 +15,44 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me": {
+      "get": {
+        "summary": "Identity",
+        "operationId": "identity_me_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
               }
             }
           }
@@ -472,6 +510,90 @@
           }
         }
       }
+    },
+    "/catalog": {
+      "get": {
+        "summary": "Configuration",
+        "operationId": "configuration_catalog_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Configure",
+        "operationId": "configure_catalog_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Change"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -578,6 +700,57 @@
           "confirmed"
         ],
         "title": "Batch"
+      },
+      "Change": {
+        "properties": {
+          "rev": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rev"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "article",
+              "template",
+              "publish",
+              "retire",
+              "toggle",
+              "limit"
+            ],
+            "title": "Op"
+          },
+          "target": {
+            "type": "string",
+            "maxLength": 50,
+            "title": "Target",
+            "default": ""
+          },
+          "record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Record"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ttl": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 60.0,
+            "title": "Ttl",
+            "default": 300
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rev",
+          "op"
+        ],
+        "title": "Change"
       },
       "Config": {
         "properties": {
@@ -803,6 +976,95 @@
           "collector"
         ],
         "title": "ProbeRow"
+      },
+      "Record": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 90,
+            "minLength": 2,
+            "title": "Title"
+          },
+          "product": {
+            "type": "string",
+            "maxLength": 50,
+            "title": "Product",
+            "default": ""
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 25,
+            "title": "Version",
+            "default": ""
+          },
+          "os": {
+            "type": "string",
+            "maxLength": 25,
+            "title": "Os",
+            "default": ""
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 30,
+            "title": "Code",
+            "default": ""
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 50,
+            "title": "Feature",
+            "default": ""
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 2,
+            "title": "Answer"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 150,
+            "title": "Source",
+            "default": ""
+          },
+          "risk": {
+            "type": "string",
+            "enum": [
+              "低",
+              "中",
+              "高"
+            ],
+            "title": "Risk",
+            "default": "中"
+          },
+          "days": {
+            "type": "integer",
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "default": 90
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "维修 SOP",
+              "官方文档",
+              "配置基线",
+              "安全策略",
+              "失败经验",
+              "诊断指南"
+            ],
+            "title": "Category",
+            "default": "诊断指南"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "answer"
+        ],
+        "title": "Record"
       },
       "Report": {
         "properties": {
