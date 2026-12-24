@@ -1,4 +1,4 @@
-# 拾证 · DeskLab 0.5
+# 拾证 · DeskLab 0.6
 这是单机隔离验证版。仅供一名测试人员在一次性虚拟机上扮演多个角色，不能用于生产、真实员工数据、远程接入或局域网共享。默认不访问外网。测试应用只有一种受控配置 channel。它从真实文件读取配置，通过回环 HTTP 处理请求，故障与修复都会改变返回值。没有内置成功日志。
 
 ## 工程师调查与 OA 实验
@@ -69,3 +69,30 @@ run.py 启动回环服务，server.py 管理会话和 SQLite，policy.py 校验�
 - GET /health 返回 {"status":"ok","source":"gateway"} 或 {"status":"ok","source":"oa"}。此检查不保证有事件查询权限。
 - GET /events?user=A&rid=test01 返回 {"status":"OK","events":[{"user":"A","rid":"test01","reason":"FORWARD"}]}。无记录时显式返回空数组。网关允许 FORWARD、RULE_BLOCK，OA 允许 ROLE_REQUIRED。读取失败时遵循 triage.Source 状态定义。禁止重定向，响应不压缩且最多 64 KiB。仅使用合成代号，注意查询参数可能出现在服务端日志中。
 - 查询来源和配置修订号随证据保存。没有远程写操作、网页代登录或生产凭据托管。在线演练站仅支持 .example 域名格式检查，不发送请求。
+
+## AI 配置中心与诊断 Agent（0.6）
+
+仅在隔离环境使用合成工单。在线演练页面只保存浏览器示例配置。真实模型调用从本机 FastAPI 服务发起。没有模型时可继续使用规则。首次保存 AI 配置或策略后，旧版 DESK_MODEL 不再生效。
+
+### Windows 配置
+
+1. 已有本机 Chat Completions 服务时，默认主地址为 http://127.0.0.1:11434/v1 。模型服务须自行运行，平台不会下载安装模型。使用其他已获授权的测试接口时，在启动服务前用同一个 PowerShell 窗口设置地址和凭据。下方示例地址需替换，首次调用可能产生费用。不要向聊天、网页表单或仓库提交密钥。
+
+```powershell
+$env:DESK_AI_PRIMARY_URL = 'https://model.example/v1'
+$credential = Read-Host '测试 API Key' -AsSecureString
+$env:DESK_AI_PRIMARY_KEY = [System.Net.NetworkCredential]::new('', $credential).Password
+try { python run.py } finally {
+    Remove-Item Env:DESK_AI_PRIMARY_KEY -ErrorAction SilentlyContinue
+    $credential.Dispose()
+}
+```
+
+2. 如需备用，启动前同样配置 DESK_AI_BACKUP_URL 和 DESK_AI_BACKUP_KEY。密钥通过进程环境传递，不属于加密凭据库。仅回环地址可省略密钥或使用 HTTP。基础地址须精确匹配，不含尾斜线、查询参数、凭据或 /chat/completions。服务端不跟随跳转，不使用环境代理。
+3. 使用 backend 密钥登录，打开平台配置 → AI 配置中心。填写与环境一致的地址、模型名、超时、重试、最大输出和温度。保存后点测试模型，通过后再启用。测试会发送合成请求并验证 JSON，重新测试会停用该配置。模型须接受 messages、temperature、max_tokens，返回 choices[0].message.content 中的纯 JSON。无法解析、缺失证据引用或返回禁止操作时，查看最近调用。模型特定参数差异可能需要适配。
+4. 调整策略可分别选择初步调查和证据复核的模型，决定失败后是否改用另一模型。调查偏好会发至所选服务，勿输入敏感数据。网关查询默认沿用 v0.5 的工程师工单规则。选择额外要求模型建议后，仅当模型返回 gateway 且工单、工具和连接器均符合条件时才查询。此时无模型或无效输出会暂停自动查询。始终保留人工导入入口。
+5. tech 创建合成工单后，在调查概况查看假设、追问、模型、证据编号与历次分析。严格匹配已验证低风险方案时跳过推理。模型可用已提取词补查已发布知识，补查结果仅作参考。获取 OA 和网关证据后重新分析，终端上传的复核由进程内后台任务执行，重启可能中断。重新分析按钮只复核现有信息，不重复查询后台。模型无法直接启动终端、审批或写配置。
+
+默认只传固定标签、证据摘要和匹配数量。仅回环模型可选附加经过规则脱敏的描述，脱敏不保证识别全部敏感内容。工单保存最近 20 次分析，SQLite 保留最近 500 次调用元数据，控制台显示 30 次。Token 依供应商返回，空值为未知。证据 ID 校验不保证模型解释正确。静态演练与隔离接口测试均不能验证真实模型质量。
+
+运行 python -m unittest test_ai -v 可复现实验。测试模型按协议返回预设结构，OA 与网关使用本机 HTTP 测试服务。接口包括 GET /catalog、POST /ai、POST /sessions/{i}/analyze，字段见 docs/openapi.json。

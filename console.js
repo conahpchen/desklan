@@ -2,9 +2,10 @@
 const $=id=>document.getElementById(id),online=!!window.deskDemo
 const states={consent:'待用户同意',collect:'等待助手复现',human:'人工核查',approval:'待审批',approved:'已授权',reconcile:'待对账',confirm:'待确认恢复',review:'案例审核',paused:'暂停',closed:'已归档',investigate:'调查中'}
 const roles={tech:'工程师',backend:'后台管理员',endpoint:'终端管理员',review:'知识审核员',execute:'执行员',user:'报修用户',agent:'终端助手',local:'本地工作区'}
-const actions={connector_query:'管理端自动查询',connector_failed:'管理端查询失败',report:'创建工单',consent:'同意采集',upload:'上传证据',probe:'软件探测',approve:'批准',deny:'拒绝',execute:'执行变更',consume:'使用授权',resolved:'确认恢复',retry:'重新调查',takeover:'人工接管',publish:'审核通过',reject:'退回',cancel:'暂停',rollback:'申请回滚',request_endpoint:'申请终端摘要',allow_summary:'同意导入摘要',revise_context:'修订调查信息',backend_records:'导入后台证据',endpoint_records:'导入终端证据',declined:'拒绝采集',note:'添加记录',finish:'本地归档',resume:'恢复调查'}
+const actions={ai_plan:'诊断建议',connector_query:'管理端自动查询',connector_failed:'管理端查询失败',report:'创建工单',consent:'同意采集',upload:'上传证据',probe:'软件探测',approve:'批准',deny:'拒绝',execute:'执行变更',consume:'使用授权',resolved:'确认恢复',retry:'重新调查',takeover:'人工接管',publish:'审核通过',reject:'退回',cancel:'暂停',rollback:'申请回滚',request_endpoint:'申请终端摘要',allow_summary:'同意导入摘要',revise_context:'修订调查信息',backend_records:'导入后台证据',endpoint_records:'导入终端证据',declined:'拒绝采集',note:'添加记录',finish:'本地归档',resume:'恢复调查'}
 const groups={active:'进行中',manual:'人工核查',pending:'待审批',done:'已归档'}
 const paths={
+ ai:'M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
  links:'M8 4v6H4V4z M20 14v6h-4v-6z M6 10v7h10M8 7h10v7',
  knowledge:'M4 3h16v18H4z M8 8h8m-8 4h8m-8 4h5',templates:'M4 4h16v16H4z M4 9h16M10 9v11',tools:'M3 6h18M3 17h18M8 3v6M16 14v6',
  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -33,7 +34,7 @@ const empty=v=>'<p class="empty">'+esc(v)+'</p>'
 const head=(t,x='')=>'<div class="line"><h2>'+esc(t)+'</h2>'+x+'</div>'
 const panel=(title,html,op='')=>'<section class="panel">'+head(title,op)+html+'</section>'
 const def=(k,v)=>'<dt>'+esc(k)+'</dt><dd>'+esc(v||'—')+'</dd>'
-const pages={home:'工作概览',tickets:'故障工单',approvals:'维修审批',knowledge:'知识库',book:'案例库',audit:'审计日志',tools:'工具配置中心',links:'管理端连接器',templates:'调查模板'}
+const pages={home:'工作概览',tickets:'故障工单',approvals:'维修审批',knowledge:'知识库',book:'案例库',audit:'审计日志',tools:'工具配置中心',ai:'AI 配置中心',links:'管理端连接器',templates:'调查模板'}
 let config=null
 const configNames={article:'新建知识',template:'新建模板',publish:'审核发布',retire:'停用',toggle:'切换状态',limit:'修改时限'}
 const canConfig=k=>k==='tools'?['local','tech','review','endpoint','backend'].includes(role):mayAudit()
@@ -41,6 +42,62 @@ const linkNames={gateway:'访问网关',oa:'OA 管理端'}
 function localLinks(){
  return JSON.parse(localStorage.getItem('desk-links-v1')||'null')||Object.fromEntries(Object.keys(linkNames).map(k=>[k,{rev:0,url:'',auth:'Bearer',timeout:3,status:'未配置',enabled:false}]))
 }
+const aiSlots={primary:'主模型',backup:'备用模型'}
+const phases={test:'连接测试',intake:'初步调查',evidence:'证据复核'}
+const nextLabels={human:'人工复核',ask:'补充追问',gateway:'查询网关和 OA',knowledge:'核对已匹配知识',endpoint_review:'请工程师评估终端采集'}
+function localAI(){
+ return JSON.parse(localStorage.getItem('desk-ai-v1')||'null')||{rev:0,profiles:{},calls:[],policy:{intake:'primary',evidence:'primary',fallback:true,gateway:false,focus:''}}
+}
+function aiCenter(){
+ const a=config.ai,p=a.policy,admin=online||role==='backend'
+ const cards=Object.entries(aiSlots).map(([slot,title])=>{
+  const x=a.profiles[slot]||{}
+  const ops=admin?btn('配置'+title,'ai:save:'+slot,'primary')+(x.model?btn(online?'检查格式':'测试模型','ai:test:'+slot):'')+(x.enabled?btn('停用','ai:disable:'+slot):['测试通过','格式有效'].includes(x.status)?btn('启用','ai:enable:'+slot):''):'后台管理员可配置'
+  return panel(title,'<div class="pad stack"><h2>'+esc(x.model||'尚未配置')+'</h2><div class="callout">'+(x.enabled?(online?'演练已启用':'已启用'):'未启用')+' · '+esc(x.status||'待配置')+'</div><dl>'+def('接口地址',x.url)+def('服务端密钥','DESK_AI_'+slot.toUpperCase()+'_KEY')+def('输入范围',x.local_text?'结构化摘要及本地脱敏描述':'结构化摘要')+(x.model?def('请求设置',x.timeout+' 秒 · '+x.tokens+' tokens · 重试 '+x.retry+' 次'):'')+'</dl><div class="actions">'+ops+'</div></div>')
+ }).join('')
+ const logs=a.calls.length?'<div class="scroll"><table><thead><tr><th>时间</th><th>工单</th><th>阶段</th><th>模型</th><th>结果</th><th>耗时</th><th>Tokens</th></tr></thead><tbody>'+a.calls.map(x=>'<tr>'+[stamp(x.at),x.sid?num(x.sid):'—',phases[x.phase],x.model,x.result,x.ms+' ms',x.tokens??'—'].map(y=>'<td>'+esc(y)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':empty('暂无模型调用')
+ $('main').innerHTML='<div class="heading"><div><h1>AI 配置中心</h1><p>兼容 Chat Completions 接口 · 配置版本 '+a.rev+'</p></div></div><div class="stack"><p class="callout">'+(online?'本地演练 · 仅检查示例格式，不发送请求。请勿输入真实地址、密钥或业务信息。':a.legacy?'正在使用 DESK_MODEL，首次保存配置后由控制台接管。':Object.values(a.profiles).some(x=>x.enabled)?'已启用模型。建议仅供核实，维修仍须独立审批。':'规则模式 · 配置后请先测试，再启用。')+'</p><div class="catalog">'+cards+'</div>'+panel('诊断 Agent 策略','<div class="pad stack"><p>初步调查 · '+aiSlots[p.intake]+'　证据复核 · '+aiSlots[p.evidence]+'　故障切换 · '+(p.fallback?'开启':'关闭')+'</p><p>后台查询 · '+(p.gateway?'需模型建议且满足授权条件':'沿用工单规则')+'</p><p class="muted">'+esc(p.focus||'默认调查偏好')+'</p></div>',admin?btn('调整策略','ai:policy:primary'):'')+panel('最近调用 · 最多 30 条',logs)+'</div>'
+}
+function aiDialog(op,slot){
+ const a=config.ai,x=a.profiles[slot]||{},p=a.policy,prefix='DESK_AI_'+slot.toUpperCase()
+ const title={save:'配置'+aiSlots[slot],test:online?'检查格式':'测试模型',enable:'启用模型',disable:'停用模型',policy:'调整诊断策略'}[op]
+ const select=(k,t,choices,val)=>'<label>'+t+'<select name="'+k+'">'+Object.entries(choices).map(([v,n])=>'<option value="'+v+'" '+(String(val)===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'
+ const number=(k,t,min,max,v,step=1)=>'<label>'+t+'<input name="'+k+'" type="number" required min="'+min+'" max="'+max+'" step="'+step+'" value="'+esc(x[k]??v)+'"></label>'
+ const yes={true:'开启',false:'关闭'}
+ let body='<p>'+esc(x.model)+' · '+aiSlots[slot]+'</p>'
+ if(op==='test')body+='<p>'+(online?'仅检查格式。':'发送合成测试请求，检查结构化回复。测试后需重新启用，可能产生 API 费用。')+'</p>'
+ if(op==='policy')body='<div class="fields">'+select('intake','初步调查',aiSlots,p.intake)+select('evidence','证据复核',aiSlots,p.evidence)+select('fallback','故障切换',yes,p.fallback)+select('gateway','后台查询条件',{false:'沿用已有工单规则',true:'额外要求模型建议'},p.gateway)+field('focus','调查偏好（随请求发送，请勿填敏感信息）',p.focus,true,false,240)+'</div>'
+ if(op==='save')body='<p class="muted">'+(online?'仅支持 https://model.example/v1 或回环地址。':'基础地址须与部署端 '+prefix+'_URL 一致，凭据通过 '+prefix+'_KEY 注入。')+' 不含 /chat/completions，保存后需测试并启用。</p><div class="fields">'+field('url','API 基础地址',x.url||(online?'https://model.example/v1':slot==='primary'?'http://127.0.0.1:11434/v1':''),false,true,250)+field('model','模型名称',x.model||(online?'demo-model':''),false,true,100)+number('timeout','超时秒数',1,60,8)+number('tokens','最大输出 Token',128,4096,600)+number('retry','失败重试次数',0,1,0)+number('temperature','Temperature',0,1,0.1,0.1)+select('local_text','附加脱敏描述（仅限回环）',yes,x.local_text||false)+'</div>'
+ dialog(title,body,'确认',async d=>{
+  const payload={slot,op,rev:a.rev}
+  if(op==='save'){
+   for(const k of ['timeout','tokens','retry','temperature'])d[k]=Number(d[k])
+   d.local_text=d.local_text==='true';d.model=d.model.trim();d.url=d.url.trim()
+   if(!/^[a-zA-Z0-9._:/-]+$/.test(d.model)||d.local_text&&!d.url.startsWith('http://127.0.0.1:'))throw Error('请检查模型名称和本地输入范围。')
+   payload.profile=d
+  }
+  if(op==='policy')payload.policy={...d,gateway:d.gateway==='true',fallback:d.fallback==='true'}
+  if(online){
+   const b=localAI()
+   if(b.rev!==a.rev)throw Error('请刷新后重试')
+   if(op==='save'){
+    if(!/^https:\/\/model\.example\/v1$|^http:\/\/127\.0\.0\.1:\d+\/v1$/.test(d.url))throw Error('请填写示例地址')
+    b.profiles[slot]={...d,status:'待检查',enabled:false}
+   }else if(op==='policy')b.policy=payload.policy
+   else if(op==='test')Object.assign(b.profiles[slot],{status:'格式有效',enabled:false})
+   else b.profiles[slot].enabled=op==='enable'
+   b.rev++;localStorage.setItem('desk-ai-v1',JSON.stringify(b))
+  }else await api('/ai',payload)
+  await sync()
+ })
+}
+function adviceBody(s){
+ const a=s.advice||{}
+ const text=[a.model,phases[a.phase],nextLabels[a.next],a.refs?.map(x=>'#'+x).join('、')].filter(Boolean).join(' · ')
+ const can=role==='tech'&&['investigate','human','consent','approval'].includes(s.state)&&Object.values(config?.ai?.profiles||{}).some(x=>x.enabled)
+ return '<p class="muted">'+esc(text)+'</p>'+[...(a.hypotheses||[]),a.question,a.suggestion].filter(Boolean).map(x=>'<p>'+esc(x)+'</p>').join('')+(s.analysis?.length?details('历次分析',s.analysis):'')+(can?btn('重新分析','replan'):'')
+}
+
 function linkCenter(){
  const admin=online||role==='backend'
  const links=config.links
@@ -139,7 +196,7 @@ async function sync(force=true){
  const ticket=++version
  try{
   let data
-  if(online){data=window.deskDemo.read();data.config=window.deskDemo.catalog();data.config.links=localLinks()}
+  if(online){data=window.deskDemo.read();data.config=window.deskDemo.catalog();data.config.links=localLinks();data.config.ai=localAI()}
   else{
    if(!key)return
    const me=role|| (await api('/me')).role
@@ -162,16 +219,17 @@ function go(name,groupName=''){
  view=name;selected=null;tab=0;page=0;query='';filter=groupName;render()
 }
 function render(){
- $('nav').innerHTML=Object.entries(pages).filter(([k])=>k==='links'?['local','backend','tech','review'].includes(role):['tools','knowledge','templates'].includes(k)?canConfig(k):k!=='audit'||mayAudit()).map(([k,v],i)=>
+ $('nav').innerHTML=Object.entries(pages).filter(([k])=>['links','ai'].includes(k)?['local','backend','tech','review'].includes(role):['tools','knowledge','templates'].includes(k)?canConfig(k):k!=='audit'||mayAudit()).map(([k,v],i)=>
  (i===0?'<small>工作空间</small>':k==='tools'?'<small>平台配置</small>':i===3?'<small>知识与记录</small>':'')+
  '<button type="button" data-op="go:'+k+'" class="'+(k===view?'active':'')+'" '+(!role?'disabled':'')+'>'+ic(k)+v+(k==='approvals'?'<i>'+items.filter(x=>x.state==='approval').length+'</i>':'')+'</button>').join('')
- $('sidefoot').innerHTML=btn('使用说明','help','','help')+(role&&!online?btn('退出登录','logout','','logout'):'')+'<p>DeskLab　v0.5<br>'+(online?'浏览器本地存储':'本机隔离实验')+'</p>'
+ $('sidefoot').innerHTML=btn('使用说明','help','','help')+(role&&!online?btn('退出登录','logout','','logout'):'')+'<p>DeskLab　v0.6<br>'+(online?'浏览器本地存储':'本机隔离实验')+'</p>'
  $('crumb').innerHTML='<span>IT 排障控制台　 / </span><strong>'+esc(role?pages[view]:'登录')+'</strong>'
  $('tools').innerHTML=role?'<small class="stamp">'+(online?'本地演练 · 不连接设备':'上次同步 '+new Date(lastSync).toLocaleTimeString('zh-CN'))+'</small><button class="icon" title="刷新" aria-label="刷新" data-op="refresh">'+ic('refresh')+'</button><button class="identity" data-op="'+(online?'help':'logout')+'"><span class="avatar">'+roles[role][0]+'</span>'+roles[role]+'</button>':''
  if(!role){
   $('main').innerHTML='<form id="login" class="panel pad"><h1>登录排障控制台</h1><p class="muted">仅限本机隔离实验。使用 python lab.py keys 获取角色密钥。工程师请选择 tech 对应的值。</p><label>角色密钥<input type="password" id="key" required autocomplete="off"></label><button class="primary">载入会话</button></form>'
   $('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();sync()};return
  }
+ if(view==='ai')return aiCenter()
  if(view==='links')return linkCenter()
  if(['tools','knowledge','templates'].includes(view))return center()
  if(current()){renderDetail(current());return}
@@ -251,7 +309,7 @@ function renderDetail(s){
  const block=(t,x)=>'<div class="block"><h3>'+esc(t)+'</h3>'+x+'</div>'
  const lines=a=>a?.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">暂无记录</p>'
  const body=[
- ()=>block('故障描述','<p>'+esc(s.description)+'</p>')+block('工程师确认',lines(ctx.confirmed))+block('已完成的检查',lines(sig.checks_done||ctx.checks_done))+block('工程师初判 · 待核实','<p>'+esc(sig.hint||ctx.engineer_hint||'未填写')+'</p>')+block('调查假设',lines(s.hypotheses))+(s.advice?block(s.advice.mode,lines(s.advice.hypotheses||[])):'')+(s.notes?.length?block('调查记录',lines(s.notes)):'')+(s.history?.length?details('历次修订',s.history):''),
+ ()=>block('故障描述','<p>'+esc(s.description)+'</p>')+block('工程师确认',lines(ctx.confirmed))+block('已完成的检查',lines(sig.checks_done||ctx.checks_done))+block('工程师初判 · 待核实','<p>'+esc(sig.hint||ctx.engineer_hint||'未填写')+'</p>')+block('调查假设',lines(s.hypotheses))+(s.advice?block(s.advice.mode,adviceBody(s)):'')+(s.notes?.length?block('调查记录',lines(s.notes)):'')+(s.history?.length?details('历次修订',s.history):''),
  ()=>ev.length?ev.map(e=>block('证据 #'+e.id+' · '+e.source,'<small>'+stamp(e.at)+'　'+esc(e.status||'')+'</small><p>'+esc(e.reasons?.join('、')||e.rows?.at(-1)?.code||'')+'</p>'+details('查看原始记录',e))).join(''):empty('尚无证据'),
  ()=>planView(s)+(s.attempts.length?s.attempts.map((x,i)=>block('执行 '+(i+1)+' · '+(x.result||'复测记录'),details('查看执行和复测详情',x))).join(''):''),
  ()=>block('已匹配知识',s.hits?.length?s.hits.map(x=>'<p>'+esc(x.answer)+'</p>'+details('适用条件',x)).join(''):empty('未命中知识'))+(s.case?block(s.published?'已发布案例':'案例记录','<p>'+esc(s.case.answer)+'</p>'+details('完整案例',s.case)):''),
@@ -329,6 +387,8 @@ function exportData(){
 }
 function handle(op){
  const [name,v]=op.split(':'),s=current()
+ if(name==='ai')return aiDialog(v,op.split(':')[2])
+ if(name==='replan')return dialog('重新分析','<p>将使用当前配置复核工单，不执行维修。</p>','确认',async()=>{await api('/sessions/'+s.id+'/analyze',{rev:s.rev});await sync()})
  if(name==='link')return linkDialog(v,op.split(':')[2])
  if(name==='cfg')return configure(v,op.split(':')[2])
  if(name==='use')return form(config.templates.find(x=>x.id===v),true)

@@ -1,4 +1,5 @@
-import connectors
+import connectors,advisor
+from fastapi import BackgroundTasks
 import probes,triage,catalog
 import json,sqlite3,secrets,time,platform,re
 from contextlib import closing
@@ -8,7 +9,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel,Field,ConfigDict
 from typing import Literal
 import lab,policy,reasoning
-app=FastAPI(title='Desk Lab',version='0.5')
+app=FastAPI(title='Desk Lab',version='0.6')
 def db():
     c=sqlite3.connect(lab.root/'desk.db')
     c.executescript('CREATE TABLE IF NOT EXISTS sessions(id INTEGER PRIMARY KEY,body TEXT); CREATE TABLE IF NOT EXISTS trail(seq INTEGER PRIMARY KEY,sid INTEGER,ts REAL,role TEXT,action TEXT,state TEXT);')
@@ -95,9 +96,9 @@ def create(d:Report,r=Depends(auth)):
         else:
             if s['signals']['service']=='OA' or (r=='tech' and s['product']!='DeskLab' and not probes.enabled(s['product'])):
                 triage.start(s)
-            s['advice']=reasoning.advisory(s)
+            s['advice']=initial(c,s)
         save(c,s,r,'report')
-    return automatic(s,r)
+    return dispatch(s,r)
 @app.post('/sessions/{i}/context')
 def revise_context(i:int,d:triage.Amend,r=Depends(auth)):
     check(r=='tech',403)
@@ -107,9 +108,9 @@ def revise_context(i:int,d:triage.Amend,r=Depends(auth)):
         s.setdefault('history',[]).append(dict(context=s['context'],refs=s['refs'],route=s['route'],at=time.time()))
         s['context']=triage.context(d,r)
         triage.start(s)
-        s['advice']=reasoning.advisory(s)
+        s['advice']=initial(c,s)
         save(c,s,r,'revise_context')
-    return automatic(s,r)
+    return dispatch(s,r)
 
 
 @app.post('/sessions/{i}/observations')
@@ -121,9 +122,9 @@ def observations(i:int,d:triage.Import,r=Depends(auth)):
         check(s.get('route')==('endpoint_import' if d.endpoint else 'backend'))
         catalog.require(c,'endpoint' if d.endpoint else 'gateway')
         triage.assess(s,d)
-        s['advice']=reasoning.advisory(s)
+        s['advice']=initial(c,s)
         save(c,s,r,'endpoint_records' if d.endpoint else 'backend_records')
-        return public(s)
+    return analyze(s,r,'evidence')
 
 
 class Config(Strict):
@@ -164,9 +165,9 @@ def investigate(s,rows,osname):
                 s['hash']=policy.digest(s['plan'])
                 break
     else:s['finding']='测试请求正常，无法据此认定原问题已解决'
-    s['advice']=reasoning.advisory(s)
+
 @app.post('/agent/{i}')
-def upload(i:int,b:Batch,r=Depends(auth)):
+def upload(i:int,b:Batch,tasks:BackgroundTasks,r=Depends(auth)):
     check(r=='agent',403)
     with lab.lock,closing(db()) as c:
         s=get(c,i)
@@ -178,6 +179,9 @@ def upload(i:int,b:Batch,r=Depends(auth)):
         check(not probes.enabled(s["product"]))
         if b.confirmed:investigate(s,rows,b.os)
         else:s['state']='consent'
+        if b.confirmed:
+            s['advice']=initial(c,s)
+            tasks.add_task(analyze,s,r,'evidence')
         save(c,s,r,'upload' if b.confirmed else 'declined')
         return {'state':s['state']}
 class Decision(Strict):
@@ -285,7 +289,7 @@ class ProbeBatch(Strict):
     ticket:str
     rows:list[ProbeRow]=Field(min_length=3,max_length=3)
 @app.post('/probe/{i}')
-def upload_probe(i:int,b:ProbeBatch,r=Depends(auth)):
+def upload_probe(i:int,b:ProbeBatch,tasks:BackgroundTasks,r=Depends(auth)):
     check(r=='agent',403)
     with lab.lock,closing(db()) as c:
         s=get(c,i)
@@ -293,6 +297,8 @@ def upload_probe(i:int,b:ProbeBatch,r=Depends(auth)):
         check([x.phase for x in b.rows]==['before','during','after'])
         catalog.require(c,s['product'])
         probes.assess(s,b.model_dump()['rows'])
+        s['advice']=initial(c,s)
+        tasks.add_task(analyze,s,r,'evidence')
         save(c,s,r,'probe')
         return {'state':s['state']}
 
@@ -302,6 +308,7 @@ def configuration(r=Depends(auth)):
     check(r in ('tech','review','endpoint','backend'),403)
     with closing(db()) as c:
         data=catalog.read(c)
+        if r in ('tech','review','backend'):data['ai']=advisor.dashboard(c)
         if r in ('backend','tech','review'):data['links']=connectors.read(c)
         if r in ('endpoint','backend'):
             data['articles']=data['templates']=[]
@@ -319,10 +326,13 @@ def configure_link(d:connectors.Change,r=Depends(auth)):
     check(r=='backend',403)
     with closing(db()) as c:return connectors.update(c,d)
 
-def automatic(s,r):
+def automatic(s,r,ai_rev):
     if r!='tech' or s.get('route')!='backend':return public(s)
     with closing(db()) as c:
+        if advisor.read(c)['rev']!=ai_rev:return public(s)
         links=connectors.read(c)
+        live=get(c,s['id'])
+        if live['rev']!=s['rev'] or live.get('route')!='backend' or live['state']!='investigate':return public(live)
         if not all(t['enabled'] for t in links.values()) or not catalog.read(c)['tools']['gateway']['enabled']:
             return public(s)
         sources={}
@@ -335,7 +345,7 @@ def automatic(s,r):
         with lab.lock:
             c.execute('BEGIN IMMEDIATE')
             live=get(c,s['id'])
-            if (live['rev']!=s['rev'] or connectors.read(c)!=links
+            if (live['rev']!=s['rev'] or advisor.read(c)['rev']!=ai_rev or connectors.read(c)!=links
                 or not catalog.read(c)['tools']['gateway']['enabled']):return public(live)
             try:
                 batch=triage.Import(rev=s['rev'],**sources)
@@ -346,5 +356,62 @@ def automatic(s,r):
                 triage.assess(s,batch)
                 for e in s['evidence'][s['phase_start']:]:
                     e.update(origin='connector',connector_rev=links[e['source']]['rev'])
+                s['advice']={'mode':'规则模式'}
                 save(c,s,r,'connector_query')
             return public(s)
+
+@app.post('/ai')
+def ai_settings(d:advisor.Change,r=Depends(auth)):
+    check(r=='backend',403)
+    with closing(db()) as c:return advisor.update(c,d)
+
+def initial(c,s):
+    if not advisor.read(c)['rev']:return reasoning.advisory(s)
+    return {'mode':'规则模式'}
+
+def analyze(s,r,phase,query=False,expected=None):
+    with closing(db()) as c:
+        a=advisor.read(c)
+        if not a['rev'] or (expected is not None and expected!=a['rev']):return public(s)
+        result=advisor.plan(c,a,s,phase,query)
+        if not result:return public(s)
+        with lab.lock:
+            c.execute('BEGIN IMMEDIATE')
+            live=get(c,s['id'])
+            if live['rev']!=s['rev'] or advisor.read(c)['rev']!=a['rev']:return public(live)
+            result.update(phase=phase,config_rev=a['rev'],at=time.time())
+            if result.get('topic'):
+                articles=advisor.lookup(c,result['topic'])
+                result['articles']=[x['id'] for x in articles]
+                live['hits']=(articles+[x for x in live['hits'] if x not in articles])[:10]
+            live['advice']=result
+            live['analysis']=(live.get('analysis',[])+[result])[-20:]
+            save(c,live,r,'ai_plan')
+            return public(live)
+
+def dispatch(s,r):
+    if s.get('answer'):return public(s)
+    with closing(db()) as c:
+        a=advisor.read(c)
+        ready=(r=='tech' and s.get('route')=='backend' and catalog.read(c)['tools']['gateway']['enabled']
+               and all(t['enabled'] for t in connectors.read(c).values()))
+    current=analyze(s,r,'intake',ready,a['rev'])
+    if not ready or current['rev']!=s['rev']+int('phase' in current.get('advice',{})):return current
+    if a['policy']['gateway'] and current.get('advice',{}).get('next')!='gateway':return current
+    before=len(current['evidence'])
+    after=automatic(current,r,a['rev'])
+    if len(after['evidence'])>before and after['evidence'][-1].get('origin')=='connector':
+        return analyze(after,r,'evidence',expected=a['rev'])
+    return after
+
+class Replan(Strict):
+    rev:int
+
+@app.post('/sessions/{i}/analyze')
+def replan(i:int,d:Replan,r=Depends(auth)):
+    check(r=='tech',403)
+    with closing(db()) as c:
+        s=get(c,i)
+        check(s['rev']==d.rev and s['state'] in ('investigate','human','consent','approval'))
+        check(any(p['enabled'] for p in advisor.read(c)['profiles'].values()))
+    return analyze(s,r,'evidence' if reasoning.model_input(s)['evidence'] else 'intake')

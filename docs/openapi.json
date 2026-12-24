@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Desk Lab",
-    "version": "0.5"
+    "version": "0.6"
   },
   "paths": {
     "/": {
@@ -642,6 +642,111 @@
           }
         }
       }
+    },
+    "/ai": {
+      "post": {
+        "summary": "Ai Settings",
+        "operationId": "ai_settings_ai_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/advisor__Change"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{i}/analyze": {
+      "post": {
+        "summary": "Replan",
+        "operationId": "replan_sessions__i__analyze_post",
+        "parameters": [
+          {
+            "name": "i",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "I"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Replan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -886,6 +991,47 @@
         ],
         "title": "Import"
       },
+      "Policy": {
+        "properties": {
+          "intake": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "backup"
+            ],
+            "title": "Intake",
+            "default": "primary"
+          },
+          "evidence": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "backup"
+            ],
+            "title": "Evidence",
+            "default": "primary"
+          },
+          "fallback": {
+            "type": "boolean",
+            "title": "Fallback",
+            "default": true
+          },
+          "gateway": {
+            "type": "boolean",
+            "title": "Gateway",
+            "default": false
+          },
+          "focus": {
+            "type": "string",
+            "maxLength": 240,
+            "title": "Focus",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Policy"
+      },
       "ProbeBatch": {
         "properties": {
           "ticket": {
@@ -973,6 +1119,60 @@
           "collector"
         ],
         "title": "ProbeRow"
+      },
+      "Profile": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 250,
+            "title": "Url"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._:/-]{1,100}$",
+            "title": "Model"
+          },
+          "timeout": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Timeout",
+            "default": 8
+          },
+          "tokens": {
+            "type": "integer",
+            "maximum": 4096.0,
+            "minimum": 128.0,
+            "title": "Tokens",
+            "default": 600
+          },
+          "retry": {
+            "type": "integer",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Retry",
+            "default": 0
+          },
+          "temperature": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Temperature",
+            "default": 0.1
+          },
+          "local_text": {
+            "type": "boolean",
+            "title": "Local Text",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "url",
+          "model"
+        ],
+        "title": "Profile"
       },
       "Record": {
         "properties": {
@@ -1062,6 +1262,20 @@
           "answer"
         ],
         "title": "Record"
+      },
+      "Replan": {
+        "properties": {
+          "rev": {
+            "type": "integer",
+            "title": "Rev"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rev"
+        ],
+        "title": "Replan"
       },
       "Report": {
         "properties": {
@@ -1277,6 +1491,62 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "advisor__Change": {
+        "properties": {
+          "rev": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rev"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "save",
+              "test",
+              "enable",
+              "disable",
+              "policy"
+            ],
+            "title": "Op"
+          },
+          "slot": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "backup"
+            ],
+            "title": "Slot",
+            "default": "primary"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Profile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Policy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rev",
+          "op"
+        ],
+        "title": "Change"
       },
       "catalog__Change": {
         "properties": {
